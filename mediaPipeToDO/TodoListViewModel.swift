@@ -10,13 +10,13 @@ import Foundation
 class TodoListViewModel: ObservableObject {
     @Published var todos: [TodoItem] = []
     
-    func addTodo(title: String, description: String = "") {
-        let newTodo = TodoItem(title: title, description: description)
+    func addTodo(title: String, description: String = "", dueDate: Date? = nil) {
+        let newTodo = TodoItem(title: title, description: description, dueDate: dueDate)
         todos.append(newTodo)
     }
     
-    func addSubtask(to parentTodo: TodoItem, title: String, description: String = "") {
-        let subtask = TodoItem(title: title, description: description)
+    func addSubtask(to parentTodo: TodoItem, title: String, description: String = "", dueDate: Date? = nil) {
+        let subtask = TodoItem(title: title, description: description, dueDate: dueDate)
         parentTodo.addSubtask(subtask)
     }
     

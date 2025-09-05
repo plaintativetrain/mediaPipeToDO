@@ -6,6 +6,7 @@
 //
 
 import Foundation
+import SwiftUI
 
 class TodoItem: ObservableObject, Identifiable {
     let id = UUID()
@@ -14,13 +15,15 @@ class TodoItem: ObservableObject, Identifiable {
     @Published var isCompleted: Bool
     @Published var subtasks: [TodoItem]
     @Published var nestable: Bool
+    @Published var dueDate: Date?
     
-    init(title: String, description: String = "", isCompleted: Bool = false, nestable: Bool = true) {
+    init(title: String, description: String = "", isCompleted: Bool = false, nestable: Bool = true, dueDate: Date? = nil) {
         self.title = title
         self.description = description
         self.isCompleted = isCompleted
         self.subtasks = []
         self.nestable = nestable
+        self.dueDate = dueDate
     }
     
     func addSubtask(_ subtask: TodoItem) {
@@ -92,5 +95,36 @@ class TodoItem: ObservableObject, Identifiable {
                 updateParentCompletionRecursive(in: subtask, parentItems: parentItems)
             }
         }
+    }
+}
+
+extension TodoItem {
+    func dateDisplayText() -> (text: String, color: Color)? {
+        guard let dueDate = dueDate else { return nil }
+        
+        let calendar = Calendar.current
+        let today = Date()
+        let tomorrow = calendar.date(byAdding: .day, value: 1, to: today) ?? today
+        
+        // Check if the date is today
+        if calendar.isDate(dueDate, inSameDayAs: today) {
+            return ("Today", .blue)
+        }
+        
+        // Check if the date is tomorrow
+        if calendar.isDate(dueDate, inSameDayAs: tomorrow) {
+            return ("Tomorrow", .blue)
+        }
+        
+        // Check if the date has passed
+        if dueDate < today && !calendar.isDate(dueDate, inSameDayAs: today) {
+            let daysPassed = calendar.dateComponents([.day], from: dueDate, to: today).day ?? 0
+            return ("\(daysPassed) days ago", .red)
+        }
+        
+        // Show the actual date
+        let formatter = DateFormatter()
+        formatter.dateStyle = .medium
+        return (formatter.string(from: dueDate), .blue)
     }
 }

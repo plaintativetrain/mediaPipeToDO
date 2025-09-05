@@ -38,6 +38,22 @@ struct TodoRowView: View {
                             .foregroundColor(.secondary)
                             .strikethrough(todoItem.isCompleted)
                     }
+                    
+                    if let dateResult = todoItem.dateDisplayText(), !dateResult.text.isEmpty {
+                        Button(action: {
+                            showingEditTodo = true
+                        }) {
+                            Text(dateResult.text)
+                                .font(.caption)
+                                .fontWeight(.medium)
+                                .foregroundColor(dateResult.color)
+                                .padding(.horizontal, 8)
+                                .padding(.vertical, 4)
+                                .background(dateResult.color.opacity(0.1))
+                                .cornerRadius(6)
+                        }
+                        .buttonStyle(.plain)
+                    }
                 }
                 
                 Spacer()
