@@ -1,0 +1,546 @@
+// !$*UTF8*$!
+{
+	archiveVersion = 1;
+	classes = {
+	};
+	objectVersion = 77;
+	objects = {
+
+/* Begin PBXContainerItemProxy section */
+		031A83172E6AC4FA0075A09F /* PBXContainerItemProxy */ = {
+			isa = PBXContainerItemProxy;
+			containerPortal = 031A83002E6AC4F90075A09F /* Project object */;
+			proxyType = 1;
+			remoteGlobalIDString = 031A83072E6AC4F90075A09F;
+			remoteInfo = mediaPipeToDO;
+		};
+		031A83212E6AC4FA0075A09F /* PBXContainerItemProxy */ = {
+			isa = PBXContainerItemProxy;
+			containerPortal = 031A83002E6AC4F90075A09F /* Project object */;
+			proxyType = 1;
+			remoteGlobalIDString = 031A83072E6AC4F90075A09F;
+			remoteInfo = mediaPipeToDO;
+		};
+/* End PBXContainerItemProxy section */
+
+/* Begin PBXFileReference section */
+		031A83082E6AC4F90075A09F /* mediaPipeToDO.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = mediaPipeToDO.app; sourceTree = BUILT_PRODUCTS_DIR; };
+		031A83162E6AC4FA0075A09F /* mediaPipeToDOTests.xctest */ = {isa = PBXFileReference; explicitFileType = wrapper.cfbundle; includeInIndex = 0; path = mediaPipeToDOTests.xctest; sourceTree = BUILT_PRODUCTS_DIR; };
+		031A83202E6AC4FA0075A09F /* mediaPipeToDOUITests.xctest */ = {isa = PBXFileReference; explicitFileType = wrapper.cfbundle; includeInIndex = 0; path = mediaPipeToDOUITests.xctest; sourceTree = BUILT_PRODUCTS_DIR; };
+/* End PBXFileReference section */
+
+/* Begin PBXFileSystemSynchronizedRootGroup section */
+		031A830A2E6AC4F90075A09F /* mediaPipeToDO */ = {
+			isa = PBXFileSystemSynchronizedRootGroup;
+			path = mediaPipeToDO;
+			sourceTree = "<group>";
+		};
+		031A83192E6AC4FA0075A09F /* mediaPipeToDOTests */ = {
+			isa = PBXFileSystemSynchronizedRootGroup;
+			path = mediaPipeToDOTests;
+			sourceTree = "<group>";
+		};
+		031A83232E6AC4FA0075A09F /* mediaPipeToDOUITests */ = {
+			isa = PBXFileSystemSynchronizedRootGroup;
+			path = mediaPipeToDOUITests;
+			sourceTree = "<group>";
+		};
+/* End PBXFileSystemSynchronizedRootGroup section */
+
+/* Begin PBXFrameworksBuildPhase section */
+		031A83052E6AC4F90075A09F /* Frameworks */ = {
+			isa = PBXFrameworksBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		031A83132E6AC4FA0075A09F /* Frameworks */ = {
+			isa = PBXFrameworksBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		031A831D2E6AC4FA0075A09F /* Frameworks */ = {
+			isa = PBXFrameworksBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+/* End PBXFrameworksBuildPhase section */
+
+/* Begin PBXGroup section */
+		031A82FF2E6AC4F90075A09F = {
+			isa = PBXGroup;
+			children = (
+				031A830A2E6AC4F90075A09F /* mediaPipeToDO */,
+				031A83192E6AC4FA0075A09F /* mediaPipeToDOTests */,
+				031A83232E6AC4FA0075A09F /* mediaPipeToDOUITests */,
+				031A83092E6AC4F90075A09F /* Products */,
+			);
+			sourceTree = "<group>";
+		};
+		031A83092E6AC4F90075A09F /* Products */ = {
+			isa = PBXGroup;
+			children = (
+				031A83082E6AC4F90075A09F /* mediaPipeToDO.app */,
+				031A83162E6AC4FA0075A09F /* mediaPipeToDOTests.xctest */,
+				031A83202E6AC4FA0075A09F /* mediaPipeToDOUITests.xctest */,
+			);
+			name = Products;
+			sourceTree = "<group>";
+		};
+/* End PBXGroup section */
+
+/* Begin PBXNativeTarget section */
+		031A83072E6AC4F90075A09F /* mediaPipeToDO */ = {
+			isa = PBXNativeTarget;
+			buildConfigurationList = 031A832A2E6AC4FA0075A09F /* Build configuration list for PBXNativeTarget "mediaPipeToDO" */;
+			buildPhases = (
+				031A83042E6AC4F90075A09F /* Sources */,
+				031A83052E6AC4F90075A09F /* Frameworks */,
+				031A83062E6AC4F90075A09F /* Resources */,
+			);
+			buildRules = (
+			);
+			dependencies = (
+			);
+			fileSystemSynchronizedGroups = (
+				031A830A2E6AC4F90075A09F /* mediaPipeToDO */,
+			);
+			name = mediaPipeToDO;
+			packageProductDependencies = (
+			);
+			productName = mediaPipeToDO;
+			productReference = 031A83082E6AC4F90075A09F /* mediaPipeToDO.app */;
+			productType = "com.apple.product-type.application";
+		};
+		031A83152E6AC4FA0075A09F /* mediaPipeToDOTests */ = {
+			isa = PBXNativeTarget;
+			buildConfigurationList = 031A832D2E6AC4FA0075A09F /* Build configuration list for PBXNativeTarget "mediaPipeToDOTests" */;
+			buildPhases = (
+				031A83122E6AC4FA0075A09F /* Sources */,
+				031A83132E6AC4FA0075A09F /* Frameworks */,
+				031A83142E6AC4FA0075A09F /* Resources */,
+			);
+			buildRules = (
+			);
+			dependencies = (
+				031A83182E6AC4FA0075A09F /* PBXTargetDependency */,
+			);
+			fileSystemSynchronizedGroups = (
+				031A83192E6AC4FA0075A09F /* mediaPipeToDOTests */,
+			);
+			name = mediaPipeToDOTests;
+			packageProductDependencies = (
+			);
+			productName = mediaPipeToDOTests;
+			productReference = 031A83162E6AC4FA0075A09F /* mediaPipeToDOTests.xctest */;
+			productType = "com.apple.product-type.bundle.unit-test";
+		};
+		031A831F2E6AC4FA0075A09F /* mediaPipeToDOUITests */ = {
+			isa = PBXNativeTarget;
+			buildConfigurationList = 031A83302E6AC4FA0075A09F /* Build configuration list for PBXNativeTarget "mediaPipeToDOUITests" */;
+			buildPhases = (
+				031A831C2E6AC4FA0075A09F /* Sources */,
+				031A831D2E6AC4FA0075A09F /* Frameworks */,
+				031A831E2E6AC4FA0075A09F /* Resources */,
+			);
+			buildRules = (
+			);
+			dependencies = (
+				031A83222E6AC4FA0075A09F /* PBXTargetDependency */,
+			);
+			fileSystemSynchronizedGroups = (
+				031A83232E6AC4FA0075A09F /* mediaPipeToDOUITests */,
+			);
+			name = mediaPipeToDOUITests;
+			packageProductDependencies = (
+			);
+			productName = mediaPipeToDOUITests;
+			productReference = 031A83202E6AC4FA0075A09F /* mediaPipeToDOUITests.xctest */;
+			productType = "com.apple.product-type.bundle.ui-testing";
+		};
+/* End PBXNativeTarget section */
+
+/* Begin PBXProject section */
+		031A83002E6AC4F90075A09F /* Project object */ = {
+			isa = PBXProject;
+			attributes = {
+				BuildIndependentTargetsInParallel = 1;
+				LastSwiftUpdateCheck = 1640;
+				LastUpgradeCheck = 1640;
+				TargetAttributes = {
+					031A83072E6AC4F90075A09F = {
+						CreatedOnToolsVersion = 16.4;
+					};
+					031A83152E6AC4FA0075A09F = {
+						CreatedOnToolsVersion = 16.4;
+						TestTargetID = 031A83072E6AC4F90075A09F;
+					};
+					031A831F2E6AC4FA0075A09F = {
+						CreatedOnToolsVersion = 16.4;
+						TestTargetID = 031A83072E6AC4F90075A09F;
+					};
+				};
+			};
+			buildConfigurationList = 031A83032E6AC4F90075A09F /* Build configuration list for PBXProject "mediaPipeToDO" */;
+			developmentRegion = en;
+			hasScannedForEncodings = 0;
+			knownRegions = (
+				en,
+				Base,
+			);
+			mainGroup = 031A82FF2E6AC4F90075A09F;
+			minimizedProjectReferenceProxies = 1;
+			preferredProjectObjectVersion = 77;
+			productRefGroup = 031A83092E6AC4F90075A09F /* Products */;
+			projectDirPath = "";
+			projectRoot = "";
+			targets = (
+				031A83072E6AC4F90075A09F /* mediaPipeToDO */,
+				031A83152E6AC4FA0075A09F /* mediaPipeToDOTests */,
+				031A831F2E6AC4FA0075A09F /* mediaPipeToDOUITests */,
+			);
+		};
+/* End PBXProject section */
+
+/* Begin PBXResourcesBuildPhase section */
+		031A83062E6AC4F90075A09F /* Resources */ = {
+			isa = PBXResourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		031A83142E6AC4FA0075A09F /* Resources */ = {
+			isa = PBXResourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		031A831E2E6AC4FA0075A09F /* Resources */ = {
+			isa = PBXResourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+/* End PBXResourcesBuildPhase section */
+
+/* Begin PBXSourcesBuildPhase section */
+		031A83042E6AC4F90075A09F /* Sources */ = {
+			isa = PBXSourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		031A83122E6AC4FA0075A09F /* Sources */ = {
+			isa = PBXSourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		031A831C2E6AC4FA0075A09F /* Sources */ = {
+			isa = PBXSourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+/* End PBXSourcesBuildPhase section */
+
+/* Begin PBXTargetDependency section */
+		031A83182E6AC4FA0075A09F /* PBXTargetDependency */ = {
+			isa = PBXTargetDependency;
+			target = 031A83072E6AC4F90075A09F /* mediaPipeToDO */;
+			targetProxy = 031A83172E6AC4FA0075A09F /* PBXContainerItemProxy */;
+		};
+		031A83222E6AC4FA0075A09F /* PBXTargetDependency */ = {
+			isa = PBXTargetDependency;
+			target = 031A83072E6AC4F90075A09F /* mediaPipeToDO */;
+			targetProxy = 031A83212E6AC4FA0075A09F /* PBXContainerItemProxy */;
+		};
+/* End PBXTargetDependency section */
+
+/* Begin XCBuildConfiguration section */
+		031A83282E6AC4FA0075A09F /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ALWAYS_SEARCH_USER_PATHS = NO;
+				ASSETCATALOG_COMPILER_GENERATE_SWIFT_ASSET_SYMBOL_EXTENSIONS = YES;
+				CLANG_ANALYZER_NONNULL = YES;
+				CLANG_ANALYZER_NUMBER_OBJECT_CONVERSION = YES_AGGRESSIVE;
+				CLANG_CXX_LANGUAGE_STANDARD = "gnu++20";
+				CLANG_ENABLE_MODULES = YES;
+				CLANG_ENABLE_OBJC_ARC = YES;
+				CLANG_ENABLE_OBJC_WEAK = YES;
+				CLANG_WARN_BLOCK_CAPTURE_AUTORELEASING = YES;
+				CLANG_WARN_BOOL_CONVERSION = YES;
+				CLANG_WARN_COMMA = YES;
+				CLANG_WARN_CONSTANT_CONVERSION = YES;
+				CLANG_WARN_DEPRECATED_OBJC_IMPLEMENTATIONS = YES;
+				CLANG_WARN_DIRECT_OBJC_ISA_USAGE = YES_ERROR;
+				CLANG_WARN_DOCUMENTATION_COMMENTS = YES;
+				CLANG_WARN_EMPTY_BODY = YES;
+				CLANG_WARN_ENUM_CONVERSION = YES;
+				CLANG_WARN_INFINITE_RECURSION = YES;
+				CLANG_WARN_INT_CONVERSION = YES;
+				CLANG_WARN_NON_LITERAL_NULL_CONVERSION = YES;
+				CLANG_WARN_OBJC_IMPLICIT_RETAIN_SELF = YES;
+				CLANG_WARN_OBJC_LITERAL_CONVERSION = YES;
+				CLANG_WARN_OBJC_ROOT_CLASS = YES_ERROR;
+				CLANG_WARN_QUOTED_INCLUDE_IN_FRAMEWORK_HEADER = YES;
+				CLANG_WARN_RANGE_LOOP_ANALYSIS = YES;
+				CLANG_WARN_STRICT_PROTOTYPES = YES;
+				CLANG_WARN_SUSPICIOUS_MOVE = YES;
+				CLANG_WARN_UNGUARDED_AVAILABILITY = YES_AGGRESSIVE;
+				CLANG_WARN_UNREACHABLE_CODE = YES;
+				CLANG_WARN__DUPLICATE_METHOD_MATCH = YES;
+				COPY_PHASE_STRIP = NO;
+				DEBUG_INFORMATION_FORMAT = dwarf;
+				ENABLE_STRICT_OBJC_MSGSEND = YES;
+				ENABLE_TESTABILITY = YES;
+				ENABLE_USER_SCRIPT_SANDBOXING = YES;
+				GCC_C_LANGUAGE_STANDARD = gnu17;
+				GCC_DYNAMIC_NO_PIC = NO;
+				GCC_NO_COMMON_BLOCKS = YES;
+				GCC_OPTIMIZATION_LEVEL = 0;
+				GCC_PREPROCESSOR_DEFINITIONS = (
+					"DEBUG=1",
+					"$(inherited)",
+				);
+				GCC_WARN_64_TO_32_BIT_CONVERSION = YES;
+				GCC_WARN_ABOUT_RETURN_TYPE = YES_ERROR;
+				GCC_WARN_UNDECLARED_SELECTOR = YES;
+				GCC_WARN_UNINITIALIZED_AUTOS = YES_AGGRESSIVE;
+				GCC_WARN_UNUSED_FUNCTION = YES;
+				GCC_WARN_UNUSED_VARIABLE = YES;
+				LOCALIZATION_PREFERS_STRING_CATALOGS = YES;
+				MACOSX_DEPLOYMENT_TARGET = 15.5;
+				MTL_ENABLE_DEBUG_INFO = INCLUDE_SOURCE;
+				MTL_FAST_MATH = YES;
+				ONLY_ACTIVE_ARCH = YES;
+				SDKROOT = macosx;
+				SWIFT_ACTIVE_COMPILATION_CONDITIONS = "DEBUG $(inherited)";
+				SWIFT_OPTIMIZATION_LEVEL = "-Onone";
+			};
+			name = Debug;
+		};
+		031A83292E6AC4FA0075A09F /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ALWAYS_SEARCH_USER_PATHS = NO;
+				ASSETCATALOG_COMPILER_GENERATE_SWIFT_ASSET_SYMBOL_EXTENSIONS = YES;
+				CLANG_ANALYZER_NONNULL = YES;
+				CLANG_ANALYZER_NUMBER_OBJECT_CONVERSION = YES_AGGRESSIVE;
+				CLANG_CXX_LANGUAGE_STANDARD = "gnu++20";
+				CLANG_ENABLE_MODULES = YES;
+				CLANG_ENABLE_OBJC_ARC = YES;
+				CLANG_ENABLE_OBJC_WEAK = YES;
+				CLANG_WARN_BLOCK_CAPTURE_AUTORELEASING = YES;
+				CLANG_WARN_BOOL_CONVERSION = YES;
+				CLANG_WARN_COMMA = YES;
+				CLANG_WARN_CONSTANT_CONVERSION = YES;
+				CLANG_WARN_DEPRECATED_OBJC_IMPLEMENTATIONS = YES;
+				CLANG_WARN_DIRECT_OBJC_ISA_USAGE = YES_ERROR;
+				CLANG_WARN_DOCUMENTATION_COMMENTS = YES;
+				CLANG_WARN_EMPTY_BODY = YES;
+				CLANG_WARN_ENUM_CONVERSION = YES;
+				CLANG_WARN_INFINITE_RECURSION = YES;
+				CLANG_WARN_INT_CONVERSION = YES;
+				CLANG_WARN_NON_LITERAL_NULL_CONVERSION = YES;
+				CLANG_WARN_OBJC_IMPLICIT_RETAIN_SELF = YES;
+				CLANG_WARN_OBJC_LITERAL_CONVERSION = YES;
+				CLANG_WARN_OBJC_ROOT_CLASS = YES_ERROR;
+				CLANG_WARN_QUOTED_INCLUDE_IN_FRAMEWORK_HEADER = YES;
+				CLANG_WARN_RANGE_LOOP_ANALYSIS = YES;
+				CLANG_WARN_STRICT_PROTOTYPES = YES;
+				CLANG_WARN_SUSPICIOUS_MOVE = YES;
+				CLANG_WARN_UNGUARDED_AVAILABILITY = YES_AGGRESSIVE;
+				CLANG_WARN_UNREACHABLE_CODE = YES;
+				CLANG_WARN__DUPLICATE_METHOD_MATCH = YES;
+				COPY_PHASE_STRIP = NO;
+				DEBUG_INFORMATION_FORMAT = "dwarf-with-dsym";
+				ENABLE_NS_ASSERTIONS = NO;
+				ENABLE_STRICT_OBJC_MSGSEND = YES;
+				ENABLE_USER_SCRIPT_SANDBOXING = YES;
+				GCC_C_LANGUAGE_STANDARD = gnu17;
+				GCC_NO_COMMON_BLOCKS = YES;
+				GCC_WARN_64_TO_32_BIT_CONVERSION = YES;
+				GCC_WARN_ABOUT_RETURN_TYPE = YES_ERROR;
+				GCC_WARN_UNDECLARED_SELECTOR = YES;
+				GCC_WARN_UNINITIALIZED_AUTOS = YES_AGGRESSIVE;
+				GCC_WARN_UNUSED_FUNCTION = YES;
+				GCC_WARN_UNUSED_VARIABLE = YES;
+				LOCALIZATION_PREFERS_STRING_CATALOGS = YES;
+				MACOSX_DEPLOYMENT_TARGET = 15.5;
+				MTL_ENABLE_DEBUG_INFO = NO;
+				MTL_FAST_MATH = YES;
+				SDKROOT = macosx;
+				SWIFT_COMPILATION_MODE = wholemodule;
+			};
+			name = Release;
+		};
+		031A832B2E6AC4FA0075A09F /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
+				ASSETCATALOG_COMPILER_GLOBAL_ACCENT_COLOR_NAME = AccentColor;
+				CODE_SIGN_ENTITLEMENTS = mediaPipeToDO/mediaPipeToDO.entitlements;
+				CODE_SIGN_STYLE = Automatic;
+				COMBINE_HIDPI_IMAGES = YES;
+				CURRENT_PROJECT_VERSION = 1;
+				ENABLE_PREVIEWS = YES;
+				GENERATE_INFOPLIST_FILE = YES;
+				INFOPLIST_KEY_NSHumanReadableCopyright = "";
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/../Frameworks",
+				);
+				MARKETING_VERSION = 1.0;
+				PRODUCT_BUNDLE_IDENTIFIER = shriyanshagrawal.mediaPipeToDO;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				REGISTER_APP_GROUPS = YES;
+				SWIFT_EMIT_LOC_STRINGS = YES;
+				SWIFT_VERSION = 5.0;
+			};
+			name = Debug;
+		};
+		031A832C2E6AC4FA0075A09F /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
+				ASSETCATALOG_COMPILER_GLOBAL_ACCENT_COLOR_NAME = AccentColor;
+				CODE_SIGN_ENTITLEMENTS = mediaPipeToDO/mediaPipeToDO.entitlements;
+				CODE_SIGN_STYLE = Automatic;
+				COMBINE_HIDPI_IMAGES = YES;
+				CURRENT_PROJECT_VERSION = 1;
+				ENABLE_PREVIEWS = YES;
+				GENERATE_INFOPLIST_FILE = YES;
+				INFOPLIST_KEY_NSHumanReadableCopyright = "";
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/../Frameworks",
+				);
+				MARKETING_VERSION = 1.0;
+				PRODUCT_BUNDLE_IDENTIFIER = shriyanshagrawal.mediaPipeToDO;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				REGISTER_APP_GROUPS = YES;
+				SWIFT_EMIT_LOC_STRINGS = YES;
+				SWIFT_VERSION = 5.0;
+			};
+			name = Release;
+		};
+		031A832E2E6AC4FA0075A09F /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				BUNDLE_LOADER = "$(TEST_HOST)";
+				CODE_SIGN_STYLE = Automatic;
+				CURRENT_PROJECT_VERSION = 1;
+				GENERATE_INFOPLIST_FILE = YES;
+				MACOSX_DEPLOYMENT_TARGET = 15.5;
+				MARKETING_VERSION = 1.0;
+				PRODUCT_BUNDLE_IDENTIFIER = shriyanshagrawal.mediaPipeToDOTests;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SWIFT_EMIT_LOC_STRINGS = NO;
+				SWIFT_VERSION = 5.0;
+				TEST_HOST = "$(BUILT_PRODUCTS_DIR)/mediaPipeToDO.app/$(BUNDLE_EXECUTABLE_FOLDER_PATH)/mediaPipeToDO";
+			};
+			name = Debug;
+		};
+		031A832F2E6AC4FA0075A09F /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				BUNDLE_LOADER = "$(TEST_HOST)";
+				CODE_SIGN_STYLE = Automatic;
+				CURRENT_PROJECT_VERSION = 1;
+				GENERATE_INFOPLIST_FILE = YES;
+				MACOSX_DEPLOYMENT_TARGET = 15.5;
+				MARKETING_VERSION = 1.0;
+				PRODUCT_BUNDLE_IDENTIFIER = shriyanshagrawal.mediaPipeToDOTests;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SWIFT_EMIT_LOC_STRINGS = NO;
+				SWIFT_VERSION = 5.0;
+				TEST_HOST = "$(BUILT_PRODUCTS_DIR)/mediaPipeToDO.app/$(BUNDLE_EXECUTABLE_FOLDER_PATH)/mediaPipeToDO";
+			};
+			name = Release;
+		};
+		031A83312E6AC4FA0075A09F /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				CODE_SIGN_STYLE = Automatic;
+				CURRENT_PROJECT_VERSION = 1;
+				GENERATE_INFOPLIST_FILE = YES;
+				MARKETING_VERSION = 1.0;
+				PRODUCT_BUNDLE_IDENTIFIER = shriyanshagrawal.mediaPipeToDOUITests;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SWIFT_EMIT_LOC_STRINGS = NO;
+				SWIFT_VERSION = 5.0;
+				TEST_TARGET_NAME = mediaPipeToDO;
+			};
+			name = Debug;
+		};
+		031A83322E6AC4FA0075A09F /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				CODE_SIGN_STYLE = Automatic;
+				CURRENT_PROJECT_VERSION = 1;
+				GENERATE_INFOPLIST_FILE = YES;
+				MARKETING_VERSION = 1.0;
+				PRODUCT_BUNDLE_IDENTIFIER = shriyanshagrawal.mediaPipeToDOUITests;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SWIFT_EMIT_LOC_STRINGS = NO;
+				SWIFT_VERSION = 5.0;
+				TEST_TARGET_NAME = mediaPipeToDO;
+			};
+			name = Release;
+		};
+/* End XCBuildConfiguration section */
+
+/* Begin XCConfigurationList section */
+		031A83032E6AC4F90075A09F /* Build configuration list for PBXProject "mediaPipeToDO" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				031A83282E6AC4FA0075A09F /* Debug */,
+				031A83292E6AC4FA0075A09F /* Release */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Release;
+		};
+		031A832A2E6AC4FA0075A09F /* Build configuration list for PBXNativeTarget "mediaPipeToDO" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				031A832B2E6AC4FA0075A09F /* Debug */,
+				031A832C2E6AC4FA0075A09F /* Release */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Release;
+		};
+		031A832D2E6AC4FA0075A09F /* Build configuration list for PBXNativeTarget "mediaPipeToDOTests" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				031A832E2E6AC4FA0075A09F /* Debug */,
+				031A832F2E6AC4FA0075A09F /* Release */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Release;
+		};
+		031A83302E6AC4FA0075A09F /* Build configuration list for PBXNativeTarget "mediaPipeToDOUITests" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				031A83312E6AC4FA0075A09F /* Debug */,
+				031A83322E6AC4FA0075A09F /* Release */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Release;
+		};
+/* End XCConfigurationList section */
+	};
+	rootObject = 031A83002E6AC4F90075A09F /* Project object */;
+}
