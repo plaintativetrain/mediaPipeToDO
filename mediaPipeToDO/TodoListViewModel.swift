@@ -15,6 +15,11 @@ class TodoListViewModel: ObservableObject {
         todos.append(newTodo)
     }
     
+    func addBlankTodo() {
+        let newTodo = TodoItem(title: "", description: "")
+        todos.append(newTodo)
+    }
+    
     func addSubtask(to parentTodo: TodoItem, title: String, description: String = "", dueDate: Date? = nil) {
         let subtask = TodoItem(title: title, description: description, dueDate: dueDate)
         parentTodo.addSubtask(subtask)
@@ -33,6 +38,12 @@ class TodoListViewModel: ObservableObject {
         }
     }
     
+    func removeSubtask(_ subtaskToRemove: TodoItem) {
+        for todo in todos {
+            removeSubtask(subtaskToRemove, from: todo)
+        }
+    }
+    
     private func removeSubtask(_ subtaskToRemove: TodoItem, from parentTodo: TodoItem) {
         parentTodo.subtasks.removeAll { $0.id == subtaskToRemove.id }
         // Recursively check subtasks
@@ -46,6 +57,14 @@ class TodoListViewModel: ObservableObject {
         // Also remove completed subtasks
         for todo in todos {
             removeCompletedSubtasks(from: todo)
+        }
+    }
+    
+    func removeEmptyTodo(_ todoToRemove: TodoItem) {
+        // Only remove if both title and description are empty
+        if todoToRemove.title.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty && 
+           todoToRemove.description.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty {
+            removeTodo(todoToRemove)
         }
     }
     
