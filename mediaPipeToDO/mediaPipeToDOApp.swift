@@ -27,6 +27,7 @@ struct WindowAccessor: NSViewRepresentable {
                 window.titlebarAppearsTransparent = true
                 window.titleVisibility = .hidden
                 window.styleMask.insert(.fullSizeContentView)
+                window.tabbingMode = .disallowed
             }
         }
         return view

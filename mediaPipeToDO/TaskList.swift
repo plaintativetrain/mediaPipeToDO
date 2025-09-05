@@ -7,15 +7,33 @@
 
 import Foundation
 
-class TaskList: ObservableObject, Identifiable {
+class TaskList: ObservableObject, Identifiable, Codable, Equatable {
     let id = UUID()
     @Published var name: String
     @Published var todos: [TodoItem] = []
     @Published var createdDate: Date
     
+    enum CodingKeys: String, CodingKey {
+        case id, name, todos, createdDate
+    }
+    
     init(name: String) {
         self.name = name
         self.createdDate = Date()
+    }
+    
+    required init(from decoder: Decoder) throws {
+        let container = try decoder.container(keyedBy: CodingKeys.self)
+        name = try container.decode(String.self, forKey: .name)
+        todos = try container.decode([TodoItem].self, forKey: .todos)
+        createdDate = try container.decode(Date.self, forKey: .createdDate)
+    }
+    
+    func encode(to encoder: Encoder) throws {
+        var container = encoder.container(keyedBy: CodingKeys.self)
+        try container.encode(name, forKey: .name)
+        try container.encode(todos, forKey: .todos)
+        try container.encode(createdDate, forKey: .createdDate)
     }
     
     // MARK: - Todo Management (migrated from TodoListViewModel)
@@ -84,5 +102,10 @@ class TaskList: ObservableObject, Identifiable {
         for subtask in todo.subtasks {
             removeCompletedSubtasks(from: subtask)
         }
+    }
+    
+    // MARK: - Equatable
+    static func == (lhs: TaskList, rhs: TaskList) -> Bool {
+        return lhs.id == rhs.id
     }
 }

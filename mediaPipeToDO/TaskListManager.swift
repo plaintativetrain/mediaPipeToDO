@@ -14,10 +14,28 @@ class TaskListManager: ObservableObject {
     @Published var showingNewListDialog = false
     @Published var listToDelete: TaskList?
     
+    private var taskboardManager: TaskboardManager?
+    private var currentTaskboard: Taskboard?
+    
     init() {
-        // Create a default list with existing data for migration
-        let defaultList = TaskList(name: "My Tasks")
-        taskLists.append(defaultList)
+        // Start with no lists or tasks
+    }
+    
+    func setTaskboardManager(_ manager: TaskboardManager) {
+        self.taskboardManager = manager
+        updateFromCurrentTaskboard()
+    }
+    
+    func updateFromCurrentTaskboard() {
+        guard let manager = taskboardManager else { return }
+        currentTaskboard = manager.currentTaskboard
+        taskLists = currentTaskboard?.taskLists ?? []
+    }
+    
+    private func syncToTaskboard() {
+        guard let manager = taskboardManager,
+              let taskboard = currentTaskboard else { return }
+        manager.updateTaskboard(taskboard, with: taskLists)
     }
     
     // MARK: - List Management
@@ -26,6 +44,7 @@ class TaskListManager: ObservableObject {
         guard !name.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty else { return }
         let newList = TaskList(name: name)
         taskLists.append(newList)
+        syncToTaskboard()
     }
     
     func createNewList() {
@@ -41,6 +60,7 @@ class TaskListManager: ObservableObject {
         taskLists.removeAll { $0.id == list.id }
         listToDelete = nil
         showingDeleteConfirmation = false
+        syncToTaskboard()
     }
     
     func cancelDeleteList() {

@@ -72,12 +72,14 @@ struct TaskListCardView: View {
                 }) {
                         Image(systemName: "plus")
                             .font(.title2)
-                            .foregroundColor(.green)
+                            .foregroundColor(.white)
                 }
                 .buttonStyle(.plain)
                 
                 Button(action: {
-                    taskListManager.deleteList(taskList)
+                    withAnimation {
+                        taskListManager.deleteList(taskList)
+                    }
                 }) {
                         Image(systemName: "trash")
                             .font(.title2)
