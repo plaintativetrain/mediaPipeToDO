@@ -1,0 +1,41 @@
+{
+	"version": "2.0.0",
+	"tasks": [
+		{
+			"label": "Build Xcode Project",
+			"type": "shell",
+			"command": "xcodebuild -project mediaPipeToDO.xcodeproj -scheme mediaPipeToDO -sdk iphonesimulator",
+			"problemMatcher": [
+				"$gcc"
+			],
+			"group": "build"
+		},
+		{
+			"label": "Build Xcode Project for macOS",
+			"type": "shell",
+			"command": "xcodebuild -project mediaPipeToDO.xcodeproj -scheme mediaPipeToDO -sdk macosx",
+			"problemMatcher": [
+				"$gcc"
+			],
+			"group": "build"
+		},
+		{
+			"label": "Build Xcode Project for macOS (after fix)",
+			"type": "shell",
+			"command": "xcodebuild -project mediaPipeToDO.xcodeproj -scheme mediaPipeToDO -sdk macosx",
+			"problemMatcher": [
+				"$gcc"
+			],
+			"group": "build"
+		},
+		{
+			"label": "Build Xcode Project for macOS (final)",
+			"type": "shell",
+			"command": "xcodebuild -project mediaPipeToDO.xcodeproj -scheme mediaPipeToDO -sdk macosx",
+			"problemMatcher": [
+				"$gcc"
+			],
+			"group": "build"
+		}
+	]
+}

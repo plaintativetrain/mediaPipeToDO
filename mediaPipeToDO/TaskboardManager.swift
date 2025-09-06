@@ -29,9 +29,7 @@ class TaskboardManager: ObservableObject {
     func addTaskboard(name: String) {
         let newTaskboard = Taskboard(name: name)
         taskboards.append(newTaskboard)
-        if currentTaskboard == nil {
-            currentTaskboard = newTaskboard
-        }
+        currentTaskboard = newTaskboard // Always switch to the new one
         saveTaskboards()
     }
     

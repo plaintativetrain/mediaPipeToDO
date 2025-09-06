@@ -7,11 +7,25 @@
 
 import SwiftUI
 
+// Custom environment key for sidebar visibility
+struct IsSidebarVisibleKey: EnvironmentKey {
+    static let defaultValue: Binding<Bool> = .constant(true)
+}
+
+extension EnvironmentValues {
+    var isSidebarVisible: Binding<Bool> {
+        get { self[IsSidebarVisibleKey.self] }
+        set { self[IsSidebarVisibleKey.self] = newValue }
+    }
+}
+
 @main
 struct mediaPipeToDOApp: App {
+    @State private var isSidebarVisible: Bool = true
     var body: some Scene {
         WindowGroup {
             ContentView()
+                .environment(\.isSidebarVisible, $isSidebarVisible)
                 .background(WindowAccessor())
         }
         .windowStyle(.hiddenTitleBar)

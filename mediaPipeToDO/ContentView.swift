@@ -8,23 +8,52 @@
 import SwiftUI
 
 struct ContentView: View {
+    @Environment(\.isSidebarVisible) private var isSidebarVisible: Binding<Bool>
     @StateObject private var taskboardManager = TaskboardManager()
     @StateObject private var taskListManager = TaskListManager()
+    @StateObject private var searchManager: SearchManager
     @State private var isHoveringAddArea = false
     @State private var columnVisibility = NavigationSplitViewVisibility.all
+    @State private var selectedSidebarItem: SidebarItem? = nil
+    
+    init() {
+        let taskboardManager = TaskboardManager()
+        let searchManager = SearchManager(taskboardManager: taskboardManager)
+        
+        self._taskboardManager = StateObject(wrappedValue: taskboardManager)
+        self._searchManager = StateObject(wrappedValue: searchManager)
+    }
+    
+    enum SidebarItem {
+        case calendar
+        case taskboard(Taskboard)
+    }
     
     var body: some View {
         NavigationSplitView(columnVisibility: $columnVisibility) {
-            sidebarView
+            if isSidebarVisible.wrappedValue {
+                sidebarView
+            }
         } detail: {
             mainContentView
         }
         .navigationSplitViewStyle(.balanced)
         .onAppear {
             taskListManager.setTaskboardManager(taskboardManager)
+            // Set initial selection to first taskboard if available
+            if selectedSidebarItem == nil {
+                if let firstTaskboard = taskboardManager.taskboards.first {
+                    selectedSidebarItem = .taskboard(firstTaskboard)
+                    taskboardManager.selectTaskboard(firstTaskboard)
+                }
+            }
         }
         .onChange(of: taskboardManager.currentTaskboard) { _ in
-            taskListManager.updateFromCurrentTaskboard()
+                taskListManager.updateFromCurrentTaskboard()
+                // Sync sidebar selection with currentTaskboard
+                if let current = taskboardManager.currentTaskboard {
+                    selectedSidebarItem = .taskboard(current)
+                }
         }
         .sheet(isPresented: $taskboardManager.showingNewTaskboardDialog) {
             NewTaskboardDialog(taskboardManager: taskboardManager)
@@ -47,7 +76,15 @@ struct ContentView: View {
     }
     
     private var sidebarView: some View {
-    VStack(alignment: .leading, spacing: 0) {
+        VStack(alignment: .leading, spacing: 0) {
+            // Calendar item (moved above taskboards)
+            VStack(spacing: 0) {
+                calendarSidebarItem()
+                    .padding(.horizontal, 8)
+                    .padding(.top, 16)
+                    .padding(.bottom, 12)
+            }
+            
             // Header
             HStack {
                 Text("Taskboards")
@@ -66,49 +103,96 @@ struct ContentView: View {
                 .help("Create New Taskboard")
             }
             .padding(.horizontal, 16)
-            .padding(.top, 16)
+            .padding(.top, 8)
             .padding(.bottom, 12)
             
-            if taskboardManager.taskboards.isEmpty {
-                // Empty state
-                VStack(spacing: 12) {
-                    Image(systemName: "square.stack.3d.up")
-                        .font(.system(size: 40))
-                        .foregroundColor(.gray.opacity(0.6))
+            // Taskboard list
+            ScrollView {
+                LazyVStack(spacing: 4) {
                     
-                    Text("No taskboards yet")
-                        .font(.body)
-                        .foregroundColor(.gray)
-                    
-                    Text("Create your first taskboard to get started")
-                        .font(.caption)
-                        .foregroundColor(.gray)
-                        .multilineTextAlignment(.center)
-                    
-                    Button("Create Taskboard") {
-                        taskboardManager.createNewTaskboard()
+                    // Taskboard items
+                    ForEach(taskboardManager.taskboards) { taskboard in
+                        taskboardRow(taskboard)
                     }
-                    .buttonStyle(.borderedProminent)
-                    .controlSize(.small)
-                    .foregroundColor(.yellow)
-                }
-                .frame(maxWidth: .infinity)
-                .padding(.top, 40)
-            } else {
-                // Taskboard list
-                ScrollView {
-                    LazyVStack(spacing: 4) {
-                        ForEach(taskboardManager.taskboards) { taskboard in
-                            taskboardRow(taskboard)
+                    
+                    // Empty state for taskboards
+                    if taskboardManager.taskboards.isEmpty {
+                        VStack(spacing: 12) {
+                            Image(systemName: "square.stack.3d.up")
+                                .font(.system(size: 40))
+                                .foregroundColor(.gray.opacity(0.6))
+                            
+                            Text("No taskboards yet")
+                                .font(.body)
+                                .foregroundColor(.gray)
+                            
+                            Text("Create your first taskboard to get started")
+                                .font(.caption)
+                                .foregroundColor(.gray)
+                                .multilineTextAlignment(.center)
+                            
+                            Button("Create Taskboard") {
+                                taskboardManager.createNewTaskboard()
+                            }
+                            .buttonStyle(.borderedProminent)
+                            .controlSize(.small)
+                            .foregroundColor(.yellow)
                         }
+                        .frame(maxWidth: .infinity)
+                        .padding(.top, 20)
                     }
-                    .padding(.horizontal, 8)
                 }
+                .padding(.horizontal, 8)
             }
             
             Spacer()
         }
-    .frame(minWidth: 220, maxWidth: 500, maxHeight: .infinity)
+        .frame(minWidth: 220, maxWidth: 500, maxHeight: .infinity)
+    }
+    
+    private func calendarSidebarItem() -> some View {
+        HStack(spacing: 8) {
+            VStack(alignment: .leading, spacing: 2) {
+                HStack(spacing: 8) {
+                    Image(systemName: "calendar")
+                        .font(.system(size: 16, weight: .medium))
+                        .foregroundColor(.blue)
+                        .frame(width: 20, height: 20)
+                    
+                    VStack(alignment: .leading, spacing: 2) {
+                        Text("Calendar")
+                            .font(.body)
+                            .fontWeight(isCalendarSelected ? .medium : .regular)
+                            .foregroundColor(.primary)
+                            .lineLimit(1)
+                    }
+                    Spacer()
+                }
+                .padding(.horizontal, 12)
+                .padding(.vertical, 8)
+                .background(
+                    isCalendarSelected ?
+                    AnyView(RoundedRectangle(cornerRadius: 8).fill(Color.blue.opacity(0.15))) :
+                    AnyView(Color.clear)
+                )
+                .overlay(
+                    isCalendarSelected ?
+                    RoundedRectangle(cornerRadius: 8).stroke(Color.blue.opacity(0.3), lineWidth: 1) : nil
+                )
+                .contentShape(Rectangle())
+                .onTapGesture {
+                    selectedSidebarItem = .calendar
+                    taskboardManager.currentTaskboard = nil
+                }
+            }
+        }
+    }
+    
+    private var isCalendarSelected: Bool {
+        if case .calendar = selectedSidebarItem {
+            return true
+        }
+        return false
     }
     
     private func taskboardRow(_ taskboard: Taskboard) -> some View {
@@ -118,7 +202,7 @@ struct ContentView: View {
                     VStack(alignment: .leading, spacing: 2) {
                         Text(taskboard.name)
                             .font(.body)
-                            .fontWeight(taskboardManager.currentTaskboard?.id == taskboard.id ? .medium : .regular)
+                            .fontWeight(isTaskboardSelected(taskboard) ? .medium : .regular)
                             .foregroundColor(.primary)
                             .lineLimit(1)
                     }
@@ -142,25 +226,33 @@ struct ContentView: View {
                         }
                     }
                     .buttonStyle(.plain)
-                    .opacity(taskboardManager.currentTaskboard?.id == taskboard.id ? 1.0 : 0.6)
+                    .opacity(isTaskboardSelected(taskboard) ? 1.0 : 0.6)
                 }
                 .padding(.horizontal, 12)
                 .padding(.vertical, 8)
                 .background(
-                    taskboardManager.currentTaskboard?.id == taskboard.id ?
+                    isTaskboardSelected(taskboard) ?
                     AnyView(RoundedRectangle(cornerRadius: 8).fill(Color.yellow.opacity(0.15))) :
                     AnyView(Color.clear)
                 )
                 .overlay(
-                    taskboardManager.currentTaskboard?.id == taskboard.id ?
+                    isTaskboardSelected(taskboard) ?
                     RoundedRectangle(cornerRadius: 8).stroke(Color.yellow.opacity(0.3), lineWidth: 1) : nil
                 )
                 .contentShape(Rectangle())
                 .onTapGesture {
+                    selectedSidebarItem = .taskboard(taskboard)
                     taskboardManager.selectTaskboard(taskboard)
                 }
             }
         }
+    }
+    
+    private func isTaskboardSelected(_ taskboard: Taskboard) -> Bool {
+        if case .taskboard(let selectedTaskboard) = selectedSidebarItem {
+            return selectedTaskboard.id == taskboard.id
+        }
+        return taskboardManager.currentTaskboard?.id == taskboard.id
     }
     
     private var mainContentView: some View {
@@ -171,27 +263,48 @@ struct ContentView: View {
                 .onTapGesture {
                     // Remove focus from any field when tapping empty space
                     hideKeyboard()
+                    // Also clear search results when clicking outside
+                    if searchManager.isShowingResults {
+                        searchManager.clearSearch()
+                    }
                 }
             
-            if taskboardManager.currentTaskboard == nil {
-                // No taskboard selected
-                VStack(spacing: 20) {
-                    Image(systemName: "square.stack.3d.up")
-                        .font(.system(size: 60))
-                        .foregroundColor(.gray.opacity(0.5))
-                    
-                    Text("No taskboard selected")
-                        .font(.title2)
-                        .foregroundColor(.gray)
-                    
-                    Text("Select a taskboard from the sidebar or create a new one")
-                        .font(.caption)
-                        .foregroundColor(.gray)
-                }
-                .frame(maxWidth: .infinity, maxHeight: .infinity)
-                .padding(32)
-            } else {
-                VStack {
+            VStack(spacing: 0) {
+                // Global Search Bar at the top
+                GlobalSearchBar(
+                    searchManager: searchManager,
+                    selectedSidebarItem: $selectedSidebarItem
+                )
+                .background(Color.clear)
+                .zIndex(200)
+                
+                // Main content area
+                if case .calendar = selectedSidebarItem {
+                    // Calendar main view
+                    CalendarView(
+                        taskboardManager: taskboardManager,
+                        selectedSidebarItem: $selectedSidebarItem
+                    )
+                        .frame(maxWidth: .infinity, maxHeight: .infinity)
+                } else if taskboardManager.currentTaskboard == nil {
+                    // No taskboard selected
+                    VStack(spacing: 20) {
+                        Image(systemName: "square.stack.3d.up")
+                            .font(.system(size: 60))
+                            .foregroundColor(.gray.opacity(0.5))
+                        
+                        Text("No taskboard selected")
+                            .font(.title2)
+                            .foregroundColor(.gray)
+                        
+                        Text("Select a taskboard from the sidebar or create a new one")
+                            .font(.caption)
+                            .foregroundColor(.gray)
+                    }
+                    .frame(maxWidth: .infinity, maxHeight: .infinity)
+                    .padding(32)
+                } else {
+                    VStack {
                     // Header
                     HStack {
                         VStack(alignment: .leading, spacing: 4) {
@@ -200,7 +313,7 @@ struct ContentView: View {
                                 .fontWeight(.bold)
                                 .frame(maxWidth: .infinity, alignment: .leading)
                             
-                            if let taskboard = taskboardManager.currentTaskboard {
+                            if taskboardManager.currentTaskboard != nil {
                                 Text("Taskboard")
                                     .font(.caption)
                                     .foregroundColor(.secondary)
@@ -288,8 +401,9 @@ struct ContentView: View {
                         )
                     }
                 }
-            }
-        }
+                } // This closes the else VStack
+            } // This closes the main VStack
+        } // This closes the ZStack
         .frame(minWidth: 1000, minHeight: 600)
         .sheet(isPresented: $taskListManager.showingNewListDialog) {
             NewTaskListDialog(taskListManager: taskListManager)
