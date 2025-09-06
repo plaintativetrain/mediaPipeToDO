@@ -48,7 +48,7 @@ struct ContentView: View {
                 }
             }
         }
-        .onChange(of: taskboardManager.currentTaskboard) { _ in
+    .onChange(of: taskboardManager.currentTaskboard) { _,_  in
                 taskListManager.updateFromCurrentTaskboard()
                 // Sync sidebar selection with currentTaskboard
                 if let current = taskboardManager.currentTaskboard {
@@ -136,7 +136,7 @@ struct ContentView: View {
                             }
                             .buttonStyle(.borderedProminent)
                             .controlSize(.small)
-                            .foregroundColor(.yellow)
+                                .foregroundColor(.yellow)
                         }
                         .frame(maxWidth: .infinity)
                         .padding(.top, 20)
@@ -270,22 +270,17 @@ struct ContentView: View {
                 }
             
             VStack(spacing: 0) {
-                // Global Search Bar at the top
-                GlobalSearchBar(
-                    searchManager: searchManager,
-                    selectedSidebarItem: $selectedSidebarItem
-                )
-                .background(Color.clear)
-                .zIndex(200)
+                // Space for search bar (without actually placing it here)
+                Rectangle()
+                    .fill(Color.clear)
+                    .frame(height: 56)
                 
                 // Main content area
                 if case .calendar = selectedSidebarItem {
                     // Calendar main view
-                    CalendarView(
-                        taskboardManager: taskboardManager,
-                        selectedSidebarItem: $selectedSidebarItem
-                    )
-                        .frame(maxWidth: .infinity, maxHeight: .infinity)
+                    CalendarView()
+                        .environmentObject(taskboardManager)
+                        .frame(maxWidth: CGFloat.infinity, maxHeight: CGFloat.infinity)
                 } else if taskboardManager.currentTaskboard == nil {
                     // No taskboard selected
                     VStack(spacing: 20) {
@@ -403,6 +398,18 @@ struct ContentView: View {
                 }
                 } // This closes the else VStack
             } // This closes the main VStack
+            
+            // Global Search Bar overlay - positioned at the top
+            VStack {
+                GlobalSearchBar(
+                    searchManager: searchManager,
+                    selectedSidebarItem: $selectedSidebarItem
+                )
+                .background(Color.clear)
+                .zIndex(1000)
+                
+                Spacer()
+            }
         } // This closes the ZStack
         .frame(minWidth: 1000, minHeight: 600)
         .sheet(isPresented: $taskListManager.showingNewListDialog) {

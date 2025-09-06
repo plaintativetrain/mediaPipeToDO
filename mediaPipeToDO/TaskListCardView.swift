@@ -72,7 +72,7 @@ struct TaskListCardView: View {
                 }) {
                         Image(systemName: "plus")
                             .font(.title2)
-                            .foregroundColor(.white)
+                            .foregroundColor(.yellow)
                 }
                 .buttonStyle(.plain)
                 
