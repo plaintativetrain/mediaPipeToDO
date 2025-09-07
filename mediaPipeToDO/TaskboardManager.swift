@@ -16,6 +16,11 @@ class TaskboardManager: ObservableObject {
     @Published var taskboardToDelete: Taskboard?
     @Published var showingRenameDialog = false
     @Published var taskboardToRename: Taskboard?
+
+    // Call this to manually trigger a view update (e.g., after a TodoItem changes)
+    func notifyChange() {
+        objectWillChange.send()
+    }
     
     init() {
         // Start with empty state - no default taskboards

@@ -10,7 +10,7 @@ import SwiftUI
 struct GlobalSearchBar: View {
     @ObservedObject var searchManager: SearchManager
     @Binding var selectedSidebarItem: ContentView.SidebarItem?
-    @FocusState private var isSearchFocused: Bool
+    var isSearchBarFocused: FocusState<Bool>.Binding
     
     var body: some View {
         ZStack(alignment: .topLeading) {
@@ -29,7 +29,7 @@ struct GlobalSearchBar: View {
                     .onChange(of: searchManager.searchText) { newValue in
                         searchManager.search(newValue)
                     }
-                    .focused($isSearchFocused, equals: true)
+                    .focused(isSearchBarFocused)
                 
                 if !searchManager.searchText.isEmpty {
                     Button(action: {

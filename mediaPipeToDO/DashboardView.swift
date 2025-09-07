@@ -7,10 +7,18 @@
 
 import SwiftUI
 
+// Free function for relative date formatting, accessible to all views in this file
+private func formatRelativeDate(_ date: Date) -> String {
+    let formatter = RelativeDateTimeFormatter()
+    formatter.unitsStyle = .abbreviated
+    return formatter.localizedString(for: date, relativeTo: Date())
+}
+
 struct DashboardView: View {
     @EnvironmentObject var taskboardManager: TaskboardManager
     @StateObject private var pomodoroTimer = PomodoroTimer()
     @Binding var selectedSidebarItem: ContentView.SidebarItem?
+    @FocusState.Binding var isSearchBarFocused: Bool
     @ObservedObject var taskListManager: TaskListManager
     @State private var selectedFocusTaskList: TaskList?
     @State private var showingTaskListPicker = false
@@ -289,7 +297,10 @@ struct DashboardView: View {
             LazyVGrid(columns: Array(repeating: GridItem(.flexible()), count: 2), spacing: 8) {
                 quickAccessButton("New Board", icon: "square.stack.3d.up", action: taskboardManager.createNewTaskboard)
                 quickAccessButton("Calendar", icon: "calendar", action: { selectedSidebarItem = .calendar })
-                quickAccessButton("Search", icon: "magnifyingglass", action: { /* TODO: Implement search functionality */ })
+                quickAccessButton("Search", icon: "magnifyingglass", action: {
+                    selectedSidebarItem = .dashboard
+                    isSearchBarFocused = true
+                })
                 quickAccessButton("Settings", icon: "gear", action: { /* TODO: Implement settings */ })
             }
         }
@@ -373,6 +384,7 @@ struct DashboardView: View {
     }
     
     // MARK: - Future Tasks Tile
+
     private func futureTasksTile(height: CGFloat) -> some View {
         VStack(spacing: 12) {
             HStack {
@@ -398,10 +410,14 @@ struct DashboardView: View {
             } else {
                 ScrollView {
                     LazyVStack(spacing: 6) {
-                        ForEach(Array(allTasks.prefix(10)), id: \.todoItem.id) { taskWithContext in
-                            taskRowWithNavigation(taskWithContext)
+                        ForEach(Array(allTasks.prefix(10)), id: \ .todoItem.id) { taskWithContext in
+                            TaskRowView(
+                                todoItem: taskWithContext.todoItem,
+                                taskboardName: taskWithContext.taskboard.name,
+                                navigateToTaskboard: { navigateToTaskboard(taskWithContext.taskboard.id) },
+                                taskboardManager: taskboardManager
+                            )
                         }
-                        
                         if allTasks.count > 10 {
                             Text("+\(allTasks.count - 10) more tasks...")
                                 .font(.caption2)
@@ -412,71 +428,78 @@ struct DashboardView: View {
                 }
             }
         }
-    .padding(16)
-    .frame(height: height)
-    .background(.thickMaterial, in: RoundedRectangle(cornerRadius: tileCornerRadius))
+        .padding(16)
+        .frame(height: height)
+        .background(.thickMaterial, in: RoundedRectangle(cornerRadius: tileCornerRadius))
     }
     
-    private func taskRowWithNavigation(_ taskWithContext: TaskWithContext) -> some View {
-        Button(action: {
-            // Navigate to the taskboard containing this task
-            navigateToTaskboard(taskWithContext.taskboard.id)
-        }) {
-            HStack(spacing: 8) {
-                Button(action: {
-                    taskWithContext.todoItem.isCompleted.toggle()
-                }) {
-                    Image(systemName: taskWithContext.todoItem.isCompleted ? "checkmark.circle.fill" : "circle")
-                        .foregroundColor(taskWithContext.todoItem.isCompleted ? .green : .gray)
-                }
-                .buttonStyle(.plain)
-                
-                VStack(alignment: .leading, spacing: 2) {
-                    Text(taskWithContext.todoItem.title)
-                        .font(.caption)
-                        .strikethrough(taskWithContext.todoItem.isCompleted)
-                        .foregroundColor(taskWithContext.todoItem.isCompleted ? .secondary : .primary)
-                        .lineLimit(1)
-                    
-                    if let dueDate = taskWithContext.todoItem.dueDate {
-                        if Calendar.current.isDateInToday(dueDate) {
-                            Text("Today")
-                                .font(.caption2)
-                                .foregroundColor(.orange)
-                                .fontWeight(.medium)
-                        } else if Calendar.current.isDateInTomorrow(dueDate) {
-                            Text("Tomorrow")
-                                .font(.caption2)
-                                .foregroundColor(.blue)
-                        } else {
-                            Text(formatRelativeDate(dueDate))
-                                .font(.caption2)
-                                .foregroundColor(.secondary)
+
+    // Dedicated TaskRowView for instant feedback
+    struct TaskRowView: View {
+        @ObservedObject var todoItem: TodoItem
+        var taskboardName: String
+        var navigateToTaskboard: () -> Void
+        var taskboardManager: TaskboardManager
+
+        var body: some View {
+            Button(action: navigateToTaskboard) {
+                HStack(spacing: 8) {
+                    Button(action: {
+                        todoItem.isCompleted.toggle()
+                        taskboardManager.notifyChange() // Trigger update for progress tile
+                    }) {
+                        Image(systemName: todoItem.isCompleted ? "checkmark.circle.fill" : "circle")
+                            .foregroundColor(todoItem.isCompleted ? .green : .gray)
+                    }
+                    .buttonStyle(.plain)
+
+                    VStack(alignment: .leading, spacing: 2) {
+                        Text(todoItem.title)
+                            .font(.caption)
+                            .strikethrough(todoItem.isCompleted)
+                            .foregroundColor(todoItem.isCompleted ? .secondary : .primary)
+                            .lineLimit(1)
+
+                        if let dueDate = todoItem.dueDate {
+                            if Calendar.current.isDateInToday(dueDate) {
+                                Text("Today")
+                                    .font(.caption2)
+                                    .foregroundColor(.orange)
+                                    .fontWeight(.medium)
+                            } else if Calendar.current.isDateInTomorrow(dueDate) {
+                                Text("Tomorrow")
+                                    .font(.caption2)
+                                    .foregroundColor(.blue)
+                            } else {
+                                Text(formatRelativeDate(dueDate))
+                                    .font(.caption2)
+                                    .foregroundColor(.secondary)
+                            }
                         }
                     }
+
+                    Spacer()
+
+                    Text(taskboardName)
+                        .font(.caption2)
+                        .foregroundColor(.secondary)
+                        .padding(.horizontal, 6)
+                        .padding(.vertical, 2)
+                        .background(
+                            RoundedRectangle(cornerRadius: 4)
+                                .fill(Color.secondary.opacity(0.1))
+                        )
                 }
-                
-                Spacer()
-                
-                Text(taskWithContext.taskboard.name)
-                    .font(.caption2)
-                    .foregroundColor(.secondary)
-                    .padding(.horizontal, 6)
-                    .padding(.vertical, 2)
-                    .background(
-                        RoundedRectangle(cornerRadius: 4)
-                            .fill(Color.secondary.opacity(0.1))
-                    )
+                .frame(maxWidth: .infinity, alignment: .leading)
             }
-            .frame(maxWidth: .infinity, alignment: .leading)
+            .buttonStyle(.plain)
+            .padding(.horizontal, 8)
+            .padding(.vertical, 6)
+            .background(
+                RoundedRectangle(cornerRadius: 6)
+                    .fill(Color.primary.opacity(0.05))
+            )
         }
-        .buttonStyle(.plain)
-        .padding(.horizontal, 8)
-        .padding(.vertical, 6)
-        .background(
-            RoundedRectangle(cornerRadius: 6)
-                .fill(Color.primary.opacity(0.05))
-        )
     }
     
     // MARK: - Computed Properties
@@ -562,11 +585,9 @@ struct DashboardView: View {
         }
     }
     
-    private func formatRelativeDate(_ date: Date) -> String {
-        let formatter = RelativeDateTimeFormatter()
-        formatter.unitsStyle = .abbreviated
-        return formatter.localizedString(for: date, relativeTo: Date())
-    }
+
+// Move this outside DashboardView so TaskRowView can access it
+
     
     private func navigateToTaskboard(_ taskboardId: UUID) {
         // Find the taskboard and set it as current
@@ -684,10 +705,23 @@ class PomodoroTimer: ObservableObject {
     }
 }
 
+
+struct DashboardViewPreviewWrapper: View {
+    @State private var selectedSidebarItem: ContentView.SidebarItem? = .dashboard
+    @FocusState private var isSearchBarFocused: Bool
+    @StateObject private var taskListManager = TaskListManager()
+    @StateObject private var taskboardManager = TaskboardManager()
+
+    var body: some View {
+        DashboardView(
+            selectedSidebarItem: $selectedSidebarItem,
+            isSearchBarFocused: $isSearchBarFocused,
+            taskListManager: taskListManager
+        )
+        .environmentObject(taskboardManager)
+    }
+}
+
 #Preview {
-    DashboardView(
-        selectedSidebarItem: .constant(.dashboard),
-        taskListManager: TaskListManager()
-    )
-    .environmentObject(TaskboardManager())
+    DashboardViewPreviewWrapper()
 }

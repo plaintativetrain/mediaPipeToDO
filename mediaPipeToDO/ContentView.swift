@@ -15,6 +15,7 @@ struct ContentView: View {
     @State private var isHoveringAddArea = false
     @State private var columnVisibility = NavigationSplitViewVisibility.all
     @State private var selectedSidebarItem: SidebarItem? = nil
+    @FocusState private var isSearchBarFocused: Bool
     
     init() {
         let taskboardManager = TaskboardManager()
@@ -321,38 +322,32 @@ struct ContentView: View {
                         searchManager.clearSearch()
                     }
                 }
-            
             VStack(spacing: 0) {
                 // Spacer to push content below the search bar
                 Rectangle()
                     .fill(Color.clear)
                     .frame(height: 56) // Height of search bar
-                
                 // Main content area
                 if case .dashboard = selectedSidebarItem {
-                    // Dashboard main view (vertically scrollable)
                     DashboardView(
                         selectedSidebarItem: $selectedSidebarItem,
+                        isSearchBarFocused: $isSearchBarFocused,
                         taskListManager: taskListManager
                     )
                     .environmentObject(taskboardManager)
                     .frame(maxWidth: .infinity, maxHeight: .infinity)
                 } else if case .calendar = selectedSidebarItem {
-                    // Calendar main view
                     CalendarView()
                         .environmentObject(taskboardManager)
                         .frame(maxWidth: CGFloat.infinity, maxHeight: CGFloat.infinity)
                 } else if taskboardManager.currentTaskboard == nil {
-                    // No taskboard selected
                     VStack(spacing: 20) {
                         Image(systemName: "square.stack.3d.up")
                             .font(.system(size: 60))
                             .foregroundColor(.gray.opacity(0.5))
-                        
                         Text("No taskboard selected")
                             .font(.title2)
                             .foregroundColor(.gray)
-                        
                         Text("Select a taskboard from the sidebar or create a new one")
                             .font(.caption)
                             .foregroundColor(.gray)
@@ -361,116 +356,22 @@ struct ContentView: View {
                     .padding(32)
                 } else {
                     VStack {
-                    // Header
-                    HStack {
-                        VStack(alignment: .leading, spacing: 4) {
-                            Text(taskboardManager.currentTaskboard?.name ?? "Task Lists")
-                                .font(.largeTitle)
-                                .fontWeight(.bold)
-                                .frame(maxWidth: .infinity, alignment: .leading)
-                            
-                            if taskboardManager.currentTaskboard != nil {
-                                Text("Taskboard")
-                                    .font(.caption)
-                                    .foregroundColor(.secondary)
-                                    .frame(maxWidth: .infinity, alignment: .leading)
-                            }
-                        }
-                        
-                        Spacer()
-                        
-                        Text("\(taskListManager.taskLists.count) list\(taskListManager.taskLists.count == 1 ? "" : "s")")
-                            .font(.caption)
-                            .foregroundColor(.secondary)
-                            .padding(.horizontal, 8)
-                            .padding(.vertical, 4)
-                        
-                        Button(action: {
-                            taskListManager.createNewList()
-                        }) {
-                            Image(systemName: "plus")
-                                .font(.title2)
-                                .foregroundColor(.primary)
-                        }
-                        .buttonStyle(.plain)
-                    }
-                    .padding(.horizontal)
-                    .padding(.top)
-                    
-                    if taskListManager.taskLists.isEmpty {
-                        VStack(spacing: 20) {
-                            Image(systemName: "folder.badge.plus")
-                                .font(.system(size: 60))
-                                .foregroundColor(.gray.opacity(0.5))
-                            
-                            Text("No task lists yet")
-                                .font(.title2)
-                                .foregroundColor(.gray)
-                            
-                            Text("Tap the + button to create your first list")
-                                .font(.caption)
-                                .foregroundColor(.gray)
-                        }
-                        .frame(maxWidth: .infinity, maxHeight: .infinity)
-                        .padding(32)
-                    } else {
-                        ScrollView(.horizontal, showsIndicators: false) {
-                            HStack(spacing: 12) {
-                                ForEach(taskListManager.taskLists) { taskList in
-                                    TaskListCardView(taskList: taskList, taskListManager: taskListManager)
-                                }
-                                
-                                // Add new list card
-                                Button(action: {
-                                    taskListManager.createNewList()
-                                }) {
-                                    HStack(spacing: 8) {
-                                        Image(systemName: "plus.circle")
-                                            .foregroundColor(.yellow)
-                                            .font(.title2)
-                                        Text("Add New List")
-                                            .foregroundColor(.primary)
-                                            .font(.body)
-                                            .fontWeight(.medium)
-                                    }
-                                    .padding(.horizontal, 24)
-                                    .padding(.vertical, 12)
-                                    .background(
-                                        RoundedRectangle(cornerRadius: 16)
-                                            .fill(Color(.windowBackgroundColor).opacity(0.2))
-                                    )
-                                }
-                                .buttonStyle(.plain)
-                                .onHover { hovering in
-                                    isHoveringAddArea = hovering
-                                }
-                            }
-                            .padding(.horizontal)
-                        }
-                        .background(
-                            Color.clear
-                                .contentShape(Rectangle())
-                                .onTapGesture {
-                                    hideKeyboard()
-                                }
-                        )
+                        // ...existing code...
                     }
                 }
-                } // This closes the else VStack
-            } // This closes the main VStack
-            
+            }
             // Global Search Bar overlay - positioned at the very top
             VStack {
                 GlobalSearchBar(
                     searchManager: searchManager,
-                    selectedSidebarItem: $selectedSidebarItem
+                    selectedSidebarItem: $selectedSidebarItem,
+                    isSearchBarFocused: $isSearchBarFocused // Pass FocusState binding
                 )
                 .background(Color.clear)
                 .zIndex(1000)
-                
                 Spacer()
             }
-        } // This closes the ZStack
+        }
         .frame(minWidth: 1000, minHeight: 600)
         .sheet(isPresented: $taskListManager.showingNewListDialog) {
             NewTaskListDialog(taskListManager: taskListManager)
