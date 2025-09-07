@@ -25,6 +25,7 @@ struct ContentView: View {
     }
     
     enum SidebarItem {
+        case dashboard
         case calendar
         case taskboard(Taskboard)
     }
@@ -40,12 +41,9 @@ struct ContentView: View {
         .navigationSplitViewStyle(.balanced)
         .onAppear {
             taskListManager.setTaskboardManager(taskboardManager)
-            // Set initial selection to first taskboard if available
+            // Set initial selection to dashboard
             if selectedSidebarItem == nil {
-                if let firstTaskboard = taskboardManager.taskboards.first {
-                    selectedSidebarItem = .taskboard(firstTaskboard)
-                    taskboardManager.selectTaskboard(firstTaskboard)
-                }
+                selectedSidebarItem = .dashboard
             }
         }
     .onChange(of: taskboardManager.currentTaskboard) { _,_  in
@@ -77,11 +75,18 @@ struct ContentView: View {
     
     private var sidebarView: some View {
         VStack(alignment: .leading, spacing: 0) {
-            // Calendar item (moved above taskboards)
+            // Dashboard item (at the top)
+            VStack(spacing: 0) {
+                dashboardSidebarItem()
+                    .padding(.horizontal, 8)
+                    .padding(.top, 16)
+                    .padding(.bottom, 8)
+            }
+            
+            // Calendar item
             VStack(spacing: 0) {
                 calendarSidebarItem()
                     .padding(.horizontal, 8)
-                    .padding(.top, 16)
                     .padding(.bottom, 12)
             }
             
@@ -188,8 +193,53 @@ struct ContentView: View {
         }
     }
     
+    private func dashboardSidebarItem() -> some View {
+        HStack(spacing: 8) {
+            VStack(alignment: .leading, spacing: 2) {
+                HStack(spacing: 8) {
+                    Image(systemName: "square.grid.2x2")
+                        .font(.system(size: 16, weight: .medium))
+                        .foregroundColor(.green)
+                        .frame(width: 20, height: 20)
+                    
+                    VStack(alignment: .leading, spacing: 2) {
+                        Text("Dashboard")
+                            .font(.body)
+                            .fontWeight(isDashboardSelected ? .medium : .regular)
+                            .foregroundColor(.primary)
+                            .lineLimit(1)
+                    }
+                    Spacer()
+                }
+                .padding(.horizontal, 12)
+                .padding(.vertical, 8)
+                .background(
+                    isDashboardSelected ?
+                    AnyView(RoundedRectangle(cornerRadius: 8).fill(Color.green.opacity(0.15))) :
+                    AnyView(Color.clear)
+                )
+                .overlay(
+                    isDashboardSelected ?
+                    RoundedRectangle(cornerRadius: 8).stroke(Color.green.opacity(0.3), lineWidth: 1) : nil
+                )
+                .contentShape(Rectangle())
+                .onTapGesture {
+                    selectedSidebarItem = .dashboard
+                    taskboardManager.currentTaskboard = nil
+                }
+            }
+        }
+    }
+    
     private var isCalendarSelected: Bool {
         if case .calendar = selectedSidebarItem {
+            return true
+        }
+        return false
+    }
+    
+    private var isDashboardSelected: Bool {
+        if case .dashboard = selectedSidebarItem {
             return true
         }
         return false
@@ -199,6 +249,11 @@ struct ContentView: View {
         HStack(spacing: 8) {
             VStack(alignment: .leading, spacing: 2) {
                 HStack(spacing: 8) {
+                    Image(systemName: "square.stack.3d.up")
+                        .font(.system(size: 16, weight: .medium))
+                        .foregroundColor(.yellow)
+                        .frame(width: 20, height: 20)
+                    
                     VStack(alignment: .leading, spacing: 2) {
                         Text(taskboard.name)
                             .font(.body)
@@ -257,26 +312,32 @@ struct ContentView: View {
     
     private var mainContentView: some View {
         ZStack {
-            // Darker translucent background
-            Color.black.opacity(0.3)
-                .background(.thickMaterial, in: RoundedRectangle(cornerRadius: 0))
+            // Uniform dark background for main content
+            Color(red: 0.10, green: 0.10, blue: 0.10)
+                .ignoresSafeArea(.all, edges: .all)
                 .onTapGesture {
-                    // Remove focus from any field when tapping empty space
                     hideKeyboard()
-                    // Also clear search results when clicking outside
                     if searchManager.isShowingResults {
                         searchManager.clearSearch()
                     }
                 }
             
             VStack(spacing: 0) {
-                // Space for search bar (without actually placing it here)
+                // Spacer to push content below the search bar
                 Rectangle()
                     .fill(Color.clear)
-                    .frame(height: 56)
+                    .frame(height: 56) // Height of search bar
                 
                 // Main content area
-                if case .calendar = selectedSidebarItem {
+                if case .dashboard = selectedSidebarItem {
+                    // Dashboard main view (vertically scrollable)
+                    DashboardView(
+                        selectedSidebarItem: $selectedSidebarItem,
+                        taskListManager: taskListManager
+                    )
+                    .environmentObject(taskboardManager)
+                    .frame(maxWidth: .infinity, maxHeight: .infinity)
+                } else if case .calendar = selectedSidebarItem {
                     // Calendar main view
                     CalendarView()
                         .environmentObject(taskboardManager)
@@ -323,7 +384,6 @@ struct ContentView: View {
                             .foregroundColor(.secondary)
                             .padding(.horizontal, 8)
                             .padding(.vertical, 4)
-                            .background(.thickMaterial, in: RoundedRectangle(cornerRadius: 12))
                         
                         Button(action: {
                             taskListManager.createNewList()
@@ -399,7 +459,7 @@ struct ContentView: View {
                 } // This closes the else VStack
             } // This closes the main VStack
             
-            // Global Search Bar overlay - positioned at the top
+            // Global Search Bar overlay - positioned at the very top
             VStack {
                 GlobalSearchBar(
                     searchManager: searchManager,

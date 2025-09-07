@@ -38,7 +38,6 @@ struct CalendarView: View {
                 calendarHeader
                 calendarGrid
             }
-            .background(.thickMaterial, in: RoundedRectangle(cornerRadius: 12))
             .cornerRadius(12)
         }
         .padding()
@@ -71,7 +70,6 @@ struct CalendarView: View {
         }
         .padding(.horizontal, 16)
         .padding(.vertical, 12)
-        .background(.regularMaterial, in: RoundedRectangle(cornerRadius: 0))
     }
     
     private var calendarGrid: some View {
@@ -93,7 +91,6 @@ struct CalendarView: View {
             }
         }
         .padding(.horizontal, 24)
-        .background(.regularMaterial, in: RoundedRectangle(cornerRadius: 0))
         .cornerRadius(8)
     }
     
@@ -113,8 +110,6 @@ struct CalendarView: View {
                         showOverflowPopup(for: date)
                     }
                 )
-                .scaleEffect(animationDirection == .none ? 1.0 : 0.95)
-                .opacity(animationDirection == .none ? 1.0 : 0.8)
                 .animation(
                     .spring(response: 0.6, dampingFraction: 0.8)
                     .delay(Double.random(in: 0...0.1)),
@@ -336,21 +331,18 @@ struct CalendarDayView: View {
         }
         .frame(minHeight: 90)
         .padding(8)
-        .background {
-            if isToday {
-                RoundedRectangle(cornerRadius: 8)
-                    .fill(Color.blue.opacity(0.15))
-                    .background(.ultraThinMaterial, in: RoundedRectangle(cornerRadius: 8))
-            } else if isCurrentMonth {
-                RoundedRectangle(cornerRadius: 8)
-                    .fill(Color.clear)
-                    .background(.ultraThinMaterial, in: RoundedRectangle(cornerRadius: 8))
-            } else {
-                RoundedRectangle(cornerRadius: 8)
-                    .fill(Color.gray.opacity(0.1))
-                    .background(.thinMaterial, in: RoundedRectangle(cornerRadius: 8))
+            .background {
+                if isToday {
+                    RoundedRectangle(cornerRadius: 8)
+                        .fill(Color.blue.opacity(0.15))
+                } else if isCurrentMonth {
+                    RoundedRectangle(cornerRadius: 8)
+                        .fill(Color.clear)
+                } else {
+                    RoundedRectangle(cornerRadius: 8)
+                        .fill(Color.gray.opacity(0.1))
+                }
             }
-        }
         .overlay {
             if isToday {
                 RoundedRectangle(cornerRadius: 8)
