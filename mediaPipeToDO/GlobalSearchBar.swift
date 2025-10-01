@@ -26,7 +26,7 @@ struct GlobalSearchBar: View {
                     .onSubmit {
                         // Handle search submission if needed
                     }
-                    .onChange(of: searchManager.searchText) { newValue in
+                    .onChange(of: searchManager.searchText) { _, newValue in
                         searchManager.search(newValue)
                     }
                     .focused(isSearchBarFocused)

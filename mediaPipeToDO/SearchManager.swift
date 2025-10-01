@@ -15,6 +15,7 @@ class SearchManager: ObservableObject {
     
     private let taskboardManager: TaskboardManager
     private var selectedSidebarItem: Binding<ContentView.SidebarItem?>?
+    private var searchWorkItem: DispatchWorkItem?  // For debouncing
     
     init(taskboardManager: TaskboardManager) {
         self.taskboardManager = taskboardManager
@@ -27,12 +28,26 @@ class SearchManager: ObservableObject {
     func search(_ query: String) {
         searchText = query
         
+        // Cancel previous search if still pending
+        searchWorkItem?.cancel()
+        
         if query.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty {
             searchResults = []
             isShowingResults = false
             return
         }
         
+        // Create new debounced search work item
+        let workItem = DispatchWorkItem { [weak self] in
+            self?.performSearch(query)
+        }
+        searchWorkItem = workItem
+        
+        // Execute search after 300ms delay (debouncing)
+        DispatchQueue.main.asyncAfter(deadline: .now() + 0.3, execute: workItem)
+    }
+    
+    private func performSearch(_ query: String) {
         var results: [SearchResult] = []
         
         // Search through all taskboards
@@ -120,5 +135,6 @@ class SearchManager: ObservableObject {
         searchText = ""
         searchResults = []
         isShowingResults = false
+        searchWorkItem?.cancel()  // Cancel any pending search
     }
 }

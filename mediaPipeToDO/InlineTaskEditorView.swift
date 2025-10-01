@@ -50,14 +50,29 @@ struct InlineTaskEditorView: View {
                             .font(.headline)
                             .textFieldStyle(.plain)
                             .focused($titleFocused)
+                            .onKeyPress(.tab) {
+                                // Tab pressed - move to description
+                                if !tempTitle.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty {
+                                    commitTitleEdit()
+                                    startDescriptionEdit()
+                                } else {
+                                    commitTitleEdit()
+                                }
+                                return .handled
+                            }
                             .onSubmit {
+                                // Enter pressed - just commit
                                 commitTitleEdit()
                             }
                             .onAppear {
                                 tempTitle = todoItem.title
-                                if todoItem.title.isEmpty {
-                                    titleFocused = true
+                                if todoItem.title.isEmpty || todoItem.isNewlyCreated {
                                     isEditingTitle = true
+                                    // Delay focus to ensure view is fully loaded and avoid search bar interference
+                                    DispatchQueue.main.asyncAfter(deadline: .now() + 0.1) {
+                                        titleFocused = true
+                                        todoItem.isNewlyCreated = false
+                                    }
                                 }
                             }
                     } else {
@@ -81,7 +96,14 @@ struct InlineTaskEditorView: View {
                                 .font(.caption)
                                 .textFieldStyle(.plain)
                                 .focused($descriptionFocused)
+                                .onKeyPress(.tab) {
+                                    // Tab pressed - open date picker
+                                    commitDescriptionEdit()
+                                    showDatePicker = true
+                                    return .handled
+                                }
                                 .onSubmit {
+                                    // Enter pressed - just commit
                                     commitDescriptionEdit()
                                 }
                                 .onAppear {
@@ -105,7 +127,14 @@ struct InlineTaskEditorView: View {
                                 .font(.caption)
                                 .textFieldStyle(.plain)
                                 .focused($descriptionFocused)
+                                .onKeyPress(.tab) {
+                                    // Tab pressed - open date picker
+                                    commitDescriptionEdit()
+                                    showDatePicker = true
+                                    return .handled
+                                }
                                 .onSubmit {
+                                    // Enter pressed - just commit
                                     commitDescriptionEdit()
                                 }
                                 .onAppear {

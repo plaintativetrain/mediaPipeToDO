@@ -13,31 +13,40 @@ struct TaskListCardView: View {
     @State private var isHoveringAddArea = false
     @State private var isEditingListName = false
     @State private var tempListName = ""
+    @FocusState private var isNameFieldFocused: Bool
     
     var body: some View {
         VStack(spacing: 0) {
             // Header
             HStack {
                 if isEditingListName {
-                    TextField("List name", text: $tempListName)
+                    TextField("New List", text: $tempListName)
                         .font(.title2)
                         .fontWeight(.bold)
                         .textFieldStyle(.plain)
+                        .focused($isNameFieldFocused)
                         .onSubmit {
-                            taskList.name = tempListName
-                            isEditingListName = false
+                            saveListName()
                         }
                         .onAppear {
-                            tempListName = taskList.name
+                            // Auto-focus when entering edit mode
+                            DispatchQueue.main.asyncAfter(deadline: .now() + 0.1) {
+                                isNameFieldFocused = true
+                            }
+                        }
+                        .onChange(of: isNameFieldFocused) { _, isFocused in
+                            if !isFocused {
+                                saveListName()
+                            }
                         }
                 } else {
                     Text(taskList.name)
                         .font(.title2)
                         .fontWeight(.bold)
                         .frame(maxWidth: .infinity, alignment: .leading)
+                        .contentShape(Rectangle())
                         .onTapGesture {
-                            isEditingListName = true
-                            tempListName = taskList.name
+                            enterEditMode()
                         }
                 }
                 
@@ -158,12 +167,32 @@ struct TaskListCardView: View {
             }
         }
         .frame(width: 380)
-        .background(
-            RoundedRectangle(cornerRadius: 16)
-                .fill(Color(.windowBackgroundColor).opacity(0.7))
-                .background(.thickMaterial, in: RoundedRectangle(cornerRadius: 16))
-        )
-        .padding(.bottom, 24)
+        .background(.thickMaterial, in: RoundedRectangle(cornerRadius: 12))
+        .onAppear {
+            // Check if this list was just created
+            if taskListManager.newlyCreatedListId == taskList.id {
+                enterEditMode()
+                taskListManager.newlyCreatedListId = nil  // Clear the flag
+            }
+        }
+    }
+    
+    // MARK: - Helper Functions
+    
+    private func enterEditMode() {
+        tempListName = taskList.name
+        isEditingListName = true
+    }
+    
+    private func saveListName() {
+        let trimmedName = tempListName.trimmingCharacters(in: .whitespacesAndNewlines)
+        if trimmedName.isEmpty {
+            // Use "New List" as default if nothing entered
+            taskList.name = "New List"
+        } else {
+            taskList.name = trimmedName
+        }
+        isEditingListName = false
     }
 }
 

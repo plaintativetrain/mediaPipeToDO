@@ -7,20 +7,24 @@
 
 import SwiftUI
 
-// Free function for relative date formatting, accessible to all views in this file
-private func formatRelativeDate(_ date: Date) -> String {
+// Cached date formatter for better performance (shared across all instances)
+private let cachedRelativeDateFormatter: RelativeDateTimeFormatter = {
     let formatter = RelativeDateTimeFormatter()
     formatter.unitsStyle = .abbreviated
-    return formatter.localizedString(for: date, relativeTo: Date())
+    return formatter
+}()
+
+// Free function for relative date formatting, accessible to all views in this file
+private func formatRelativeDate(_ date: Date) -> String {
+    return cachedRelativeDateFormatter.localizedString(for: date, relativeTo: Date())
 }
 
 struct DashboardView: View {
     @EnvironmentObject var taskboardManager: TaskboardManager
     @StateObject private var pomodoroTimer = PomodoroTimer()
     @Binding var selectedSidebarItem: ContentView.SidebarItem?
-    @FocusState.Binding var isSearchBarFocused: Bool
     @ObservedObject var taskListManager: TaskListManager
-    @State private var selectedFocusTaskList: TaskList?
+    @AppStorage("selectedFocusTaskListId") private var selectedFocusTaskListId: String = ""
     @State private var showingTaskListPicker = false
     
     private let tileSpacing: CGFloat = 16
@@ -69,48 +73,51 @@ struct DashboardView: View {
                     .foregroundColor(.green)
             }
             
-            ZStack {
-                Circle()
-                    .stroke(Color.gray.opacity(0.3), lineWidth: 8)
-                    .frame(width: 80, height: 80)
-                
-                Circle()
-                    .trim(from: 0, to: pomodoroTimer.progress)
-                    .stroke(Color.green, style: StrokeStyle(lineWidth: 8, lineCap: .round))
-                    .frame(width: 80, height: 80)
-                    .rotationEffect(.degrees(-90))
-                    .animation(.easeInOut(duration: 0.3), value: pomodoroTimer.progress)
-                
-                VStack(spacing: 2) {
-                    Text(pomodoroTimer.timeDisplayString)
-                        .font(.system(.title3, design: .monospaced))
-                        .fontWeight(.bold)
+            VStack(spacing: 16) {
+                ZStack {
+                    Circle()
+                        .stroke(Color.gray.opacity(0.3), lineWidth: 8)
+                        .frame(width: 80, height: 80)
                     
-                    Text(pomodoroTimer.currentPhase.rawValue)
-                        .font(.caption2)
-                        .foregroundColor(.secondary)
+                    Circle()
+                        .trim(from: 0, to: pomodoroTimer.progress)
+                        .stroke(Color.green, style: StrokeStyle(lineWidth: 8, lineCap: .round))
+                        .frame(width: 80, height: 80)
+                        .rotationEffect(.degrees(-90))
+                        .animation(.easeInOut(duration: 0.3), value: pomodoroTimer.progress)
+                    
+                    VStack(spacing: 2) {
+                        Text(pomodoroTimer.timeDisplayString)
+                            .font(.system(.title3, design: .monospaced))
+                            .fontWeight(.bold)
+                        
+                        Text(pomodoroTimer.currentPhase.rawValue)
+                            .font(.caption2)
+                            .foregroundColor(.secondary)
+                    }
                 }
-            }
-            
-            HStack(spacing: 8) {
-                Button(action: pomodoroTimer.toggleTimer) {
-                    Image(systemName: pomodoroTimer.isRunning ? "pause.fill" : "play.fill")
-                        .font(.title3)
-                        .foregroundColor(.white)
-                        .frame(width: 32, height: 32)
-                        .background(Color.green, in: Circle())
-                }
-                .buttonStyle(.plain)
                 
-                Button(action: pomodoroTimer.resetTimer) {
-                    Image(systemName: "arrow.clockwise")
-                        .font(.title3)
-                        .foregroundColor(.green)
-                        .frame(width: 32, height: 32)
-                        .background(Color.green.opacity(0.15), in: Circle())
+                HStack(spacing: 8) {
+                    Button(action: pomodoroTimer.toggleTimer) {
+                        Image(systemName: pomodoroTimer.isRunning ? "pause.fill" : "play.fill")
+                            .font(.title3)
+                            .foregroundColor(.white)
+                            .frame(width: 32, height: 32)
+                            .background(Color.green, in: Circle())
+                    }
+                    .buttonStyle(.plain)
+                    
+                    Button(action: pomodoroTimer.resetTimer) {
+                        Image(systemName: "arrow.clockwise")
+                            .font(.title3)
+                            .foregroundColor(.green)
+                            .frame(width: 32, height: 32)
+                            .background(Color.green.opacity(0.15), in: Circle())
+                    }
+                    .buttonStyle(.plain)
                 }
-                .buttonStyle(.plain)
             }
+            .frame(maxWidth: .infinity, maxHeight: .infinity)
         }
         .padding(16)
         .frame(height: height)
@@ -184,35 +191,22 @@ struct DashboardView: View {
             }
             
             ScrollView {
-                LazyVStack(spacing: 4) {
+                LazyVStack(spacing: 6) {
                     ForEach(Array(taskList.todos.prefix(10))) { todo in
-                        HStack(spacing: 8) {
-                            Button(action: {
-                                todo.isCompleted.toggle()
-                            }) {
-                                Image(systemName: todo.isCompleted ? "checkmark.circle.fill" : "circle")
-                                    .foregroundColor(todo.isCompleted ? .green : .gray)
-                            }
-                            .buttonStyle(.plain)
-                            
-                            Text(todo.title)
-                                .font(.caption)
-                                .strikethrough(todo.isCompleted)
-                                .foregroundColor(todo.isCompleted ? .secondary : .primary)
-                                .lineLimit(1)
-                            
-                            Spacer()
-                        }
-                        .padding(.horizontal, 8)
-                        .padding(.vertical, 4)
-                        .background(
-                            RoundedRectangle(cornerRadius: 6)
-                                .fill(Color.primary.opacity(0.05))
+                        TaskRowView(
+                            todoItem: todo,
+                            taskboardName: getTaskboardName(for: taskList) ?? "Unknown",
+                            navigateToTaskboard: { 
+                                if let taskboard = getTaskboard(for: taskList) {
+                                    navigateToTaskboard(taskboard.id)
+                                }
+                            },
+                            taskboardManager: taskboardManager
                         )
                     }
                     
                     if taskList.todos.count > 10 {
-                        Text("+\(taskList.todos.count - 10) more...")
+                        Text("+\(taskList.todos.count - 10) more tasks...")
                             .font(.caption2)
                             .foregroundColor(.secondary)
                             .padding(.top, 4)
@@ -238,7 +232,7 @@ struct DashboardView: View {
                         ForEach(taskboard.taskLists) { taskList in
                             VStack(spacing: 0) {
                                 Button(action: {
-                                    selectedFocusTaskList = taskList
+                                    selectedFocusTaskListId = taskList.id.uuidString
                                     showingTaskListPicker = false
                                 }) {
                                     HStack {
@@ -293,16 +287,12 @@ struct DashboardView: View {
                 Image(systemName: "bolt.fill")
                     .foregroundColor(.green)
             }
-            
-            LazyVGrid(columns: Array(repeating: GridItem(.flexible()), count: 2), spacing: 8) {
+
+            HStack(spacing: 16) {
                 quickAccessButton("New Board", icon: "square.stack.3d.up", action: taskboardManager.createNewTaskboard)
                 quickAccessButton("Calendar", icon: "calendar", action: { selectedSidebarItem = .calendar })
-                quickAccessButton("Search", icon: "magnifyingglass", action: {
-                    selectedSidebarItem = .dashboard
-                    isSearchBarFocused = true
-                })
-                quickAccessButton("Settings", icon: "gear", action: { /* TODO: Implement settings */ })
             }
+            .frame(maxWidth: .infinity, maxHeight: .infinity)
         }
         .padding(16)
         .frame(height: height)
@@ -311,13 +301,13 @@ struct DashboardView: View {
     
     private func quickAccessButton(_ title: String, icon: String, action: @escaping () -> Void) -> some View {
         Button(action: action) {
-            VStack(spacing: 6) {
+            VStack(spacing: 8) {
                 Image(systemName: icon)
                     .font(.title2)
                     .foregroundColor(.green)
                 
                 Text(title)
-                    .font(.caption2)
+                    .font(.caption)
                     .foregroundColor(.primary)
                     .multilineTextAlignment(.center)
             }
@@ -343,40 +333,43 @@ struct DashboardView: View {
                     .foregroundColor(.green)
             }
             
-            ZStack {
-                Circle()
-                    .stroke(Color.gray.opacity(0.3), lineWidth: 12)
-                    .frame(width: 100, height: 100)
-                
-                Circle()
-                    .trim(from: 0, to: overallProgress)
-                    .stroke(Color.green, style: StrokeStyle(lineWidth: 12, lineCap: .round))
-                    .frame(width: 100, height: 100)
-                    .rotationEffect(.degrees(-90))
-                    .animation(.easeInOut(duration: 0.5), value: overallProgress)
-                
-                VStack(spacing: 2) {
-                    Text("\(Int(overallProgress * 100))%")
-                        .font(.title2)
-                        .fontWeight(.bold)
+            VStack(spacing: 12) {
+                ZStack {
+                    Circle()
+                        .stroke(Color.gray.opacity(0.3), lineWidth: 8)
+                        .frame(width: 80, height: 80)
                     
-                    Text("Complete")
-                        .font(.caption2)
-                        .foregroundColor(.secondary)
+                    Circle()
+                        .trim(from: 0, to: overallProgress)
+                        .stroke(Color.green, style: StrokeStyle(lineWidth: 8, lineCap: .round))
+                        .frame(width: 80, height: 80)
+                        .rotationEffect(.degrees(-90))
+                        .animation(.easeInOut(duration: 0.5), value: overallProgress)
+                    
+                    VStack(spacing: 2) {
+                        Text("\(Int(overallProgress * 100))%")
+                            .font(.title3)
+                            .fontWeight(.bold)
+                        
+                        Text("Complete")
+                            .font(.caption2)
+                            .foregroundColor(.secondary)
+                    }
                 }
-            }
-            
-            VStack(spacing: 4) {
-                Text("\(completedTasks) of \(totalTasks) tasks")
-                    .font(.caption)
-                    .foregroundColor(.secondary)
                 
-                if totalTasks > 0 {
-                    Text("across \(taskboardManager.taskboards.count) board\(taskboardManager.taskboards.count == 1 ? "" : "s")")
-                        .font(.caption2)
+                VStack(spacing: 4) {
+                    Text("\(completedTasks) of \(totalTasks) tasks")
+                        .font(.caption)
                         .foregroundColor(.secondary)
+                    
+                    if totalTasks > 0 {
+                        Text("across \(taskboardManager.taskboards.count) board\(taskboardManager.taskboards.count == 1 ? "" : "s")")
+                            .font(.caption2)
+                            .foregroundColor(.secondary)
+                    }
                 }
             }
+            .frame(maxWidth: .infinity, maxHeight: .infinity)
         }
         .padding(16)
         .frame(height: height)
@@ -388,7 +381,7 @@ struct DashboardView: View {
     private func futureTasksTile(height: CGFloat) -> some View {
         VStack(spacing: 12) {
             HStack {
-                Text("Tasks")
+                Text("Upcoming tasks")
                     .font(.headline)
                     .fontWeight(.bold)
                 Spacer()
@@ -396,7 +389,7 @@ struct DashboardView: View {
                     .foregroundColor(.green)
             }
             
-            if allTasks.isEmpty {
+            if upcomingTasks.isEmpty {
                 VStack(spacing: 8) {
                     Image(systemName: "calendar.badge.clock")
                         .font(.system(size: 24))
@@ -410,7 +403,7 @@ struct DashboardView: View {
             } else {
                 ScrollView {
                     LazyVStack(spacing: 6) {
-                        ForEach(Array(allTasks.prefix(10)), id: \ .todoItem.id) { taskWithContext in
+                        ForEach(Array(upcomingTasks.prefix(10)), id: \ .todoItem.id) { taskWithContext in
                             TaskRowView(
                                 todoItem: taskWithContext.todoItem,
                                 taskboardName: taskWithContext.taskboard.name,
@@ -418,8 +411,8 @@ struct DashboardView: View {
                                 taskboardManager: taskboardManager
                             )
                         }
-                        if allTasks.count > 10 {
-                            Text("+\(allTasks.count - 10) more tasks...")
+                        if upcomingTasks.count > 10 {
+                            Text("+\(upcomingTasks.count - 10) more tasks...")
                                 .font(.caption2)
                                 .foregroundColor(.secondary)
                                 .padding(.top, 4)
@@ -503,6 +496,20 @@ struct DashboardView: View {
     }
     
     // MARK: - Computed Properties
+    
+    private var selectedFocusTaskList: TaskList? {
+        guard !selectedFocusTaskListId.isEmpty else { return nil }
+        
+        for taskboard in taskboardManager.taskboards {
+            for taskList in taskboard.taskLists {
+                if taskList.id.uuidString == selectedFocusTaskListId {
+                    return taskList
+                }
+            }
+        }
+        return nil
+    }
+    
     private var totalTasks: Int {
         taskboardManager.taskboards.reduce(0) { total, taskboard in
             total + taskboard.taskLists.reduce(0) { listTotal, taskList in
@@ -585,6 +592,18 @@ struct DashboardView: View {
         }
     }
     
+    private var upcomingTasks: [TaskWithContext] {
+        let todayStart = Calendar.current.startOfDay(for: Date())
+        
+        return allTasks.filter { taskWithContext in
+            guard let dueDate = taskWithContext.todoItem.dueDate else {
+                return false // Exclude tasks with no due date
+            }
+            // Include tasks that are due today or later
+            return dueDate >= todayStart
+        }
+    }
+    
 
 // Move this outside DashboardView so TaskRowView can access it
 
@@ -596,6 +615,16 @@ struct DashboardView: View {
             // Trigger navigation to taskboard view - this would typically be handled
             // by the parent view or navigation coordinator
         }
+    }
+    
+    private func getTaskboard(for taskList: TaskList) -> Taskboard? {
+        return taskboardManager.taskboards.first { taskboard in
+            taskboard.taskLists.contains { $0.id == taskList.id }
+        }
+    }
+    
+    private func getTaskboardName(for taskList: TaskList) -> String? {
+        return getTaskboard(for: taskList)?.name
     }
     
     private func createNewTask() {
@@ -705,23 +734,10 @@ class PomodoroTimer: ObservableObject {
     }
 }
 
-
-struct DashboardViewPreviewWrapper: View {
-    @State private var selectedSidebarItem: ContentView.SidebarItem? = .dashboard
-    @FocusState private var isSearchBarFocused: Bool
-    @StateObject private var taskListManager = TaskListManager()
-    @StateObject private var taskboardManager = TaskboardManager()
-
-    var body: some View {
-        DashboardView(
-            selectedSidebarItem: $selectedSidebarItem,
-            isSearchBarFocused: $isSearchBarFocused,
-            taskListManager: taskListManager
-        )
-        .environmentObject(taskboardManager)
-    }
-}
-
 #Preview {
-    DashboardViewPreviewWrapper()
+    DashboardView(
+        selectedSidebarItem: .constant(.dashboard),
+        taskListManager: TaskListManager()
+    )
+    .environmentObject(TaskboardManager())
 }

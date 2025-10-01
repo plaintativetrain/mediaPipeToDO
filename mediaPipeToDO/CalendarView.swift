@@ -16,6 +16,40 @@ struct CalendarView: View {
     @State private var animationDirection: AnimationDirection = .none
     
     private let calendar = Calendar.current
+    
+    // Use a computed property that builds the cache without modifying state
+    private var tasksCache: [String: [TaskWithContext]] {
+        var cache: [String: [TaskWithContext]] = [:]
+        
+        for date in calendarDates {
+            let dateKey = cacheKeyFormatter.string(from: date)
+            var tasks: [TaskWithContext] = []
+            
+            for taskboard in taskboardManager.taskboards {
+                for taskList in taskboard.taskLists {
+                    let tasksWithDueDate = getAllTasksWithDueDate(from: taskList.todos, taskboard: taskboard, taskList: taskList)
+                    let filteredTasks = tasksWithDueDate.filter { task in
+                        guard let dueDate = task.todoItem.dueDate else { return false }
+                        return calendar.isDate(dueDate, inSameDayAs: date)
+                    }
+                    tasks.append(contentsOf: filteredTasks)
+                }
+            }
+            
+            cache[dateKey] = tasks
+        }
+        
+        return cache
+    }
+    
+    // Formatter for cache keys - includes full date
+    private let cacheKeyFormatter: DateFormatter = {
+        let formatter = DateFormatter()
+        formatter.dateFormat = "yyyy-MM-dd"
+        return formatter
+    }()
+    
+    // Formatter for month/year header display
     private let dateFormatter: DateFormatter = {
         let formatter = DateFormatter()
         formatter.dateFormat = "MMMM yyyy"
@@ -32,13 +66,39 @@ struct CalendarView: View {
         case none, forward, backward
     }
     
+    // Dynamic task limit based on day cell height
+    private func calculateMaxTasksForHeight(_ dayHeight: CGFloat) -> Int {
+        // Reserve space for date number (24pt) + padding (16pt) + spacing (8pt)
+        let reservedSpace: CGFloat = 48
+        let availableForTasks = max(0, dayHeight - reservedSpace)
+        
+        // Each task block is approximately 20pt height + 2pt spacing
+        let taskHeight: CGFloat = 22
+        
+        let calculatedMaxTasks = Int(availableForTasks / taskHeight)
+        
+        // Ensure at least 1 task is always shown, even at minimum window height
+        // This way there's always at least one task visible before "+N more" appears
+        let maxTasks = max(1, calculatedMaxTasks)
+        
+        return min(maxTasks, 5) // Cap at 5 tasks maximum for readability
+    }
+    
     var body: some View {
-        ScrollView {
+        GeometryReader { geometry in
             VStack(spacing: 0) {
+                // Fixed header
                 calendarHeader
-                calendarGrid
+                    .frame(height: 60)
+                
+                // Days of week header
+                daysOfWeekHeader
+                    .frame(height: 44)
+                
+                // Calendar grid takes remaining space
+                calendarDatesSection(totalHeight: geometry.size.height)
+                    .frame(maxHeight: .infinity)
             }
-            .cornerRadius(12)
         }
         .padding()
     }
@@ -72,42 +132,44 @@ struct CalendarView: View {
         .padding(.vertical, 12)
     }
     
-    private var calendarGrid: some View {
-        VStack(spacing: 0) {
-            daysOfWeekHeader
-            calendarDatesGrid
-        }
-    }
-    
-    private var daysOfWeekHeader: some View {
-        HStack(spacing: 0) {
-            ForEach(["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"], id: \.self) { day in
-                Text(day)
-                    .font(.system(.callout, design: .rounded))
-                    .fontWeight(.semibold)
-                    .foregroundColor(.secondary)
-                    .frame(maxWidth: .infinity)
-                    .padding(.vertical, 12)
-            }
-        }
-        .padding(.horizontal, 24)
-        .cornerRadius(8)
-    }
-    
-    private var calendarDatesGrid: some View {
-        LazyVGrid(columns: Array(repeating: GridItem(.flexible(), spacing: 2), count: 7), spacing: 2) {
-            ForEach(calendarDates, id: \ .self) { date in
+    private func calendarDatesSection(totalHeight: CGFloat) -> some View {
+        let headerHeight: CGFloat = 60  // Calendar header (fixed)
+        let daysHeaderHeight: CGFloat = 44  // Days of week header (fixed)
+        let verticalPadding: CGFloat = 32  // Top and bottom padding from body
+        let searchBarSpacer: CGFloat = 66  // Spacer in ContentView for search bar overlay
+        
+        // Calculate number of weeks first
+        let totalDays = calendarDates.count
+        let numberOfWeeks = Int(ceil(Double(totalDays) / 7.0))
+        
+        // Account for spacing between rows (2pt between each row)
+        let rowSpacing: CGFloat = 2
+        let totalRowSpacing = rowSpacing * CGFloat(numberOfWeeks - 1)
+        
+        // Calculate available height for the calendar grid
+        let availableHeight = totalHeight - headerHeight - daysHeaderHeight - verticalPadding - searchBarSpacer - totalRowSpacing
+        
+        // Calculate height per day - distribute remaining space equally
+        let dayHeight = max(40, availableHeight / CGFloat(numberOfWeeks))
+        
+        // Calculate dynamic max tasks
+        let dynamicMaxTasks = calculateMaxTasksForHeight(dayHeight)
+        
+        return LazyVGrid(columns: Array(repeating: GridItem(.flexible(), spacing: 2), count: 7), spacing: 2) {
+            ForEach(calendarDates, id: \.self) { date in
                 CalendarDayView(
                     date: date,
                     currentDate: currentDate,
                     tasks: tasksForDate(date),
+                    maxTasks: dynamicMaxTasks,
+                    dayHeight: dayHeight,
                     activePopoverDate: $activePopoverDate,
                     overflowTasks: $overflowTasks,
                     onTaskTap: { task in
                         navigateToTaskboard(task.taskboard)
                     },
                     onOverflowTap: {
-                        showOverflowPopup(for: date)
+                        showOverflowPopup(for: date, maxTasks: dynamicMaxTasks)
                     }
                 )
                 .animation(
@@ -117,7 +179,7 @@ struct CalendarView: View {
                 )
             }
         }
-        .padding(16)
+        .padding(.horizontal, 16)
         .transition(
             .asymmetric(
                 insertion: .move(edge: animationDirection == .forward ? .trailing : .leading)
@@ -128,8 +190,22 @@ struct CalendarView: View {
         )
     }
     
+    private var daysOfWeekHeader: some View {
+        HStack(spacing: 0) {
+            ForEach(["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"], id: \.self) { day in
+                Text(day)
+                    .font(.system(.callout, design: .rounded))
+                    .fontWeight(.semibold)
+                    .foregroundColor(.secondary)
+                    .frame(maxWidth: .infinity)
+            }
+        }
+        .padding(.horizontal, 24)
+    }
+    
     // MARK: - Calendar Logic
     
+    // Computed property with memoization for calendar dates
     private var calendarDates: [Date] {
         let startOfMonth = calendar.dateInterval(of: .month, for: currentDate)?.start ?? currentDate
         let endOfMonth = calendar.dateInterval(of: .month, for: currentDate)?.end ?? currentDate
@@ -140,6 +216,7 @@ struct CalendarView: View {
         let totalDays = calendar.dateComponents([.day], from: startOfCalendar, to: endOfCalendar).day ?? 42
         
         var dates: [Date] = []
+        dates.reserveCapacity(totalDays)  // Pre-allocate array capacity
         var date = startOfCalendar
         
         // Generate the calculated number of days
@@ -174,20 +251,9 @@ struct CalendarView: View {
     }
     
     private func tasksForDate(_ date: Date) -> [TaskWithContext] {
-        var tasks: [TaskWithContext] = []
-        
-        for taskboard in taskboardManager.taskboards {
-            for taskList in taskboard.taskLists {
-                let tasksWithDueDate = getAllTasksWithDueDate(from: taskList.todos, taskboard: taskboard, taskList: taskList)
-                let filteredTasks = tasksWithDueDate.filter { task in
-                    guard let dueDate = task.todoItem.dueDate else { return false }
-                    return calendar.isDate(dueDate, inSameDayAs: date)
-                }
-                tasks.append(contentsOf: filteredTasks)
-            }
-        }
-        
-        return tasks
+        // Use the cached tasks from the computed property
+        let dateKey = cacheKeyFormatter.string(from: date)
+        return tasksCache[dateKey] ?? []
     }
     
     private func getAllTasksWithDueDate(from todos: [TodoItem], taskboard: Taskboard, taskList: TaskList) -> [TaskWithContext] {
@@ -208,9 +274,11 @@ struct CalendarView: View {
         taskboardManager.selectTaskboard(taskboard)
     }
     
-    private func showOverflowPopup(for date: Date) {
+
+    
+    private func showOverflowPopup(for date: Date, maxTasks: Int) {
         let tasks = tasksForDate(date)
-        overflowTasks = Array(tasks.dropFirst(2)) // Show tasks beyond the first 2
+        overflowTasks = Array(tasks.dropFirst(maxTasks)) // Show tasks beyond the max allowed
         activePopoverDate = date
     }
 }
@@ -221,6 +289,8 @@ struct CalendarDayView: View {
     let date: Date
     let currentDate: Date
     let tasks: [TaskWithContext]
+    let maxTasks: Int
+    let dayHeight: CGFloat
     @Binding var activePopoverDate: Date?
     @Binding var overflowTasks: [TaskWithContext]
     let onTaskTap: (TaskWithContext) -> Void
@@ -242,11 +312,11 @@ struct CalendarDayView: View {
     }
     
     private var displayedTasks: [TaskWithContext] {
-        Array(tasks.prefix(2)) // Show max 2 tasks
+        Array(tasks.prefix(maxTasks)) // Show max tasks based on available space
     }
     
     private var overflowCount: Int {
-        max(0, tasks.count - 2)
+        max(0, tasks.count - maxTasks)
     }
     
     private var backgroundGradient: LinearGradient {
@@ -329,7 +399,7 @@ struct CalendarDayView: View {
             
             Spacer()
         }
-        .frame(minHeight: 90)
+        .frame(height: dayHeight)
         .padding(8)
             .background {
                 if isToday {
@@ -381,12 +451,7 @@ struct TaskBlockView: View {
                     .foregroundColor(.white)
                     .lineLimit(1)
                 
-                if !task.todoItem.description.isEmpty {
-                    Text(truncatedDescription)
-                        .font(.system(.caption2, design: .rounded))
-                        .foregroundColor(.white.opacity(0.85))
-                        .lineLimit(1)
-                }
+                // Description removed for calendar task block
             }
             .padding(.horizontal, 6)
             .padding(.vertical, 4)

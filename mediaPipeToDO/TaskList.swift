@@ -45,6 +45,7 @@ class TaskList: ObservableObject, Identifiable, Codable, Equatable {
     
     func addBlankTodo() {
         let newTodo = TodoItem(title: "", description: "")
+        newTodo.isNewlyCreated = true
         todos.append(newTodo)
     }
     

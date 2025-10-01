@@ -16,9 +16,10 @@ class TodoItem: ObservableObject, Identifiable, Codable {
     @Published var subtasks: [TodoItem]
     @Published var nestable: Bool
     @Published var dueDate: Date?
+    @Published var isNewlyCreated: Bool = false
     
     enum CodingKeys: String, CodingKey {
-        case id, title, description, isCompleted, subtasks, nestable, dueDate
+        case id, title, description, isCompleted, subtasks, nestable, dueDate, isNewlyCreated
     }
     
     init(title: String, description: String = "", isCompleted: Bool = false, nestable: Bool = true, dueDate: Date? = nil) {
@@ -38,6 +39,7 @@ class TodoItem: ObservableObject, Identifiable, Codable {
         subtasks = try container.decode([TodoItem].self, forKey: .subtasks)
         nestable = try container.decode(Bool.self, forKey: .nestable)
         dueDate = try container.decodeIfPresent(Date.self, forKey: .dueDate)
+        isNewlyCreated = try container.decodeIfPresent(Bool.self, forKey: .isNewlyCreated) ?? false
     }
     
     func encode(to encoder: Encoder) throws {
@@ -48,6 +50,7 @@ class TodoItem: ObservableObject, Identifiable, Codable {
         try container.encode(subtasks, forKey: .subtasks)
         try container.encode(nestable, forKey: .nestable)
         try container.encodeIfPresent(dueDate, forKey: .dueDate)
+        try container.encode(isNewlyCreated, forKey: .isNewlyCreated)
     }
     
     func addSubtask(_ subtask: TodoItem) {

@@ -13,9 +13,10 @@ class TaskListManager: ObservableObject {
     @Published var showingDeleteConfirmation = false
     @Published var showingNewListDialog = false
     @Published var listToDelete: TaskList?
+    @Published var newlyCreatedListId: UUID? = nil  // Track newly created list for auto-focus
     
     private var taskboardManager: TaskboardManager?
-    private var currentTaskboard: Taskboard?
+    internal var currentTaskboard: Taskboard?
     
     init() {
         // Start with no lists or tasks
@@ -41,14 +42,19 @@ class TaskListManager: ObservableObject {
     // MARK: - List Management
     
     func createList(named name: String) {
-        guard !name.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty else { return }
         let newList = TaskList(name: name)
         taskLists.append(newList)
+        newlyCreatedListId = newList.id  // Mark this list as newly created
         syncToTaskboard()
     }
     
     func createNewList() {
         showingNewListDialog = true
+    }
+    
+    func createNewListDirectly() {
+        // Create list with placeholder name and trigger edit mode
+        createList(named: "New List")
     }
     
     func deleteList(_ list: TaskList) {
