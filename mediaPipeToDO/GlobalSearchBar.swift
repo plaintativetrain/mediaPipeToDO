@@ -6,6 +6,7 @@
 //
 
 import SwiftUI
+import AppKit
 
 struct GlobalSearchBar: View {
     @ObservedObject var searchManager: SearchManager
@@ -24,10 +25,26 @@ struct GlobalSearchBar: View {
                     .textFieldStyle(.plain)
                     .font(.system(size: 14))
                     .onSubmit {
-                        // Handle search submission if needed
+                        searchManager.selectHighlightedResult()
                     }
                     .onChange(of: searchManager.searchText) { _, newValue in
                         searchManager.search(newValue)
+                    }
+                    .onKeyPress(.downArrow) {
+                        searchManager.moveHighlight(by: 1)
+                        return .handled
+                    }
+                    .onKeyPress(.upArrow) {
+                        searchManager.moveHighlight(by: -1)
+                        return .handled
+                    }
+                    .onKeyPress(.return) {
+                        searchManager.selectHighlightedResult()
+                        return .handled
+                    }
+                    .onKeyPress(.escape) {
+                        searchManager.clearSearch()
+                        return .handled
                     }
                     .focused(isSearchBarFocused)
                 
@@ -56,10 +73,18 @@ struct GlobalSearchBar: View {
             // Search Results Overlay
             if searchManager.isShowingResults && !searchManager.searchResults.isEmpty {
                 VStack(alignment: .leading, spacing: 0) {
-                    ForEach(searchManager.searchResults.prefix(10)) { result in
-                        SearchResultRow(result: result) {
-                            searchManager.selectResult(result)
-                        }
+                    ForEach(Array(searchManager.searchResults.prefix(10).enumerated()), id: \.element.id) { index, result in
+                        SearchResultRow(
+                            result: result,
+                            isHighlighted: searchManager.highlightedIndex == index,
+                            isKeyboardActive: searchManager.lastNavigationSource == .keyboard,
+                            onSelect: {
+                                searchManager.selectResult(result)
+                            },
+                            onHighlight: {
+                                searchManager.highlight(index)
+                            }
+                        )
                     }
                 }
                 .background(
@@ -77,18 +102,27 @@ struct GlobalSearchBar: View {
         .onAppear {
             searchManager.setSidebarBinding($selectedSidebarItem)
         }
+        .onReceive(NotificationCenter.default.publisher(for: NSApplication.didBecomeActiveNotification)) { _ in
+            guard !searchManager.searchText.isEmpty else { return }
+            DispatchQueue.main.async {
+                isSearchBarFocused.wrappedValue = true
+            }
+        }
     }
 }
 
 struct SearchResultRow: View {
     let result: SearchResult
+    let isHighlighted: Bool
+    let isKeyboardActive: Bool
     let onSelect: () -> Void
+    let onHighlight: () -> Void
     @State private var isHovered = false
     
     var body: some View {
         ZStack {
             RoundedRectangle(cornerRadius: 8, style: .continuous)
-                .fill(isHovered ? Color(.selectedControlColor).opacity(0.5) : Color.clear)
+                .fill((isHighlighted || isHovered) ? Color(.selectedControlColor).opacity(0.5) : Color.clear)
                 .animation(.easeInOut(duration: 0.15), value: isHovered)
             VStack(alignment: .leading, spacing: 2) {
                 HStack(spacing: 8) {
@@ -123,6 +157,9 @@ struct SearchResultRow: View {
         .onHover { hovering in
             withAnimation(.easeInOut(duration: 0.15)) {
                 isHovered = hovering
+            }
+            if hovering, !isKeyboardActive {
+                onHighlight()
             }
         }
     }

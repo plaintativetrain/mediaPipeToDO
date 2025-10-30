@@ -56,7 +56,7 @@ struct TaskboardDetailView: View {
                 if taskboard.taskLists.isEmpty {
                     // Empty state
                     VStack(spacing: 16) {
-                        Image(systemName: "list.bullet.rectangle")
+                        Image(systemName: "tray")
                             .font(.system(size: 60))
                             .foregroundColor(.gray.opacity(0.5))
                         
@@ -78,24 +78,38 @@ struct TaskboardDetailView: View {
                     }
                     .frame(maxWidth: .infinity, maxHeight: .infinity)
                     .padding(32)
-                } else {
-                    ScrollView(.horizontal, showsIndicators: false) {
-                        HStack(spacing: 16) {
-                            ForEach(taskboard.taskLists) { taskList in
-                                TaskListCardView(
-                                    taskList: taskList,
-                                    taskListManager: taskListManager
-                                )
-                                .frame(width: 380, height: cardHeight(for: geometry))
-                            }
-                            
-                            // Add new list card
-                            addNewListCard(height: cardHeight(for: geometry))
-                        }
-                        .padding(.horizontal, 24)
-                        .padding(.bottom, 24)
+                    .contentShape(Rectangle())
+                    .onTapGesture {
+                        NSApp.keyWindow?.makeFirstResponder(nil)
                     }
-                    .frame(maxHeight: .infinity)
+                } else {
+                    ZStack {
+                        // Background tap gesture to remove focus
+                        Color.clear
+                            .contentShape(Rectangle())
+                            .onTapGesture {
+                                NSApp.keyWindow?.makeFirstResponder(nil)
+                            }
+                        
+                        ScrollView(.horizontal, showsIndicators: false) {
+                            HStack(spacing: 16) {
+                                ForEach(taskboard.taskLists) { taskList in
+                                    TaskListCardView(
+                                        taskList: taskList,
+                                        taskListManager: taskListManager
+                                    )
+                                    .environmentObject(taskboardManager)
+                                    .frame(width: 380, height: cardHeight(for: geometry))
+                                }
+                                
+                                // Add new list card
+                                addNewListCard(height: cardHeight(for: geometry))
+                            }
+                            .padding(.horizontal, 24)
+                            .padding(.bottom, 24)
+                        }
+                        .frame(maxHeight: .infinity)
+                    }
                 }
             }
     }

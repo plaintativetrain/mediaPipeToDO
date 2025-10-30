@@ -8,6 +8,7 @@
 import SwiftUI
 
 struct InlineTaskEditorView: View {
+    @EnvironmentObject var taskboardManager: TaskboardManager
     @ObservedObject var todoItem: TodoItem
     @ObservedObject var viewModel: TodoListViewModel
     let isSubtask: Bool
@@ -36,6 +37,7 @@ struct InlineTaskEditorView: View {
                 HStack {
                 Button(action: {
                     todoItem.toggleCompletionWithParentUpdate(parentItems: viewModel.todos)
+                    markDirty()
                 }) {
                     Image(systemName: todoItem.isCompleted ? "checkmark.circle.fill" : "circle")
                         .foregroundColor(todoItem.isCompleted ? .green : .gray)
@@ -250,6 +252,7 @@ struct InlineTaskEditorView: View {
                         Button("Remove Date") {
                             todoItem.dueDate = nil
                             showDatePicker = false
+                            markDirty()
                         }
                         .foregroundColor(.red)
                     }
@@ -261,6 +264,7 @@ struct InlineTaskEditorView: View {
                     Button("Set Date") {
                         todoItem.dueDate = selectedDate
                         showDatePicker = false
+                        markDirty()
                     }
                     .buttonStyle(.borderedProminent)
                 }
@@ -300,12 +304,16 @@ struct InlineTaskEditorView: View {
             // Check if task should be removed for being empty
             if let adapter = viewModel as? TaskListViewModelAdapter {
                 adapter.removeEmptyTodo(todoItem)
+                markDirty()
             } else {
                 // Fallback for original TodoListViewModel
                 deleteTask()
             }
         } else {
-            todoItem.title = trimmedTitle
+            if todoItem.title != trimmedTitle {
+                todoItem.title = trimmedTitle
+                markDirty()
+            }
             isEditingTitle = false
         }
     }
@@ -317,13 +325,18 @@ struct InlineTaskEditorView: View {
     }
     
     private func commitDescriptionEdit() {
-        todoItem.description = tempDescription.trimmingCharacters(in: .whitespacesAndNewlines)
+        let newDescription = tempDescription.trimmingCharacters(in: .whitespacesAndNewlines)
+        if todoItem.description != newDescription {
+            todoItem.description = newDescription
+            markDirty()
+        }
         isEditingDescription = false
     }
     
     private func addSubtask() {
         let newSubtask = TodoItem(title: "", description: "", nestable: false)
         todoItem.addSubtask(newSubtask)
+        markDirty()
     }
     
     private func deleteTask() {
@@ -333,5 +346,10 @@ struct InlineTaskEditorView: View {
             // Handle subtask deletion by finding parent
             viewModel.removeSubtask(todoItem)
         }
+        markDirty()
+    }
+
+    private func markDirty() {
+        taskboardManager.notifyChange()
     }
 }

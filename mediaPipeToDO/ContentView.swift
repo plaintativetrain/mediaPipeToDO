@@ -15,6 +15,7 @@ struct ContentView: View {
     @State private var isHoveringAddArea = false
     @State private var columnVisibility = NavigationSplitViewVisibility.all
     @State private var selectedSidebarItem: SidebarItem? = nil
+    @State private var hasAppeared = false
     @FocusState private var isSearchBarFocused: Bool
     
     init() {
@@ -48,13 +49,19 @@ struct ContentView: View {
             // Set initial selection to dashboard
             if selectedSidebarItem == nil {
                 selectedSidebarItem = .dashboard
+                // Clear any auto-selected taskboard from loading
+                taskboardManager.currentTaskboard = nil
             }
+            hasAppeared = true
         }
     .onChange(of: taskboardManager.currentTaskboard) { _,_  in
                 taskListManager.updateFromCurrentTaskboard()
-                // Sync sidebar selection with currentTaskboard
-                if let current = taskboardManager.currentTaskboard {
-                    selectedSidebarItem = .taskboard(current)
+                // Only sync sidebar selection after initial appearance
+                // This prevents auto-selecting a taskboard on app launch
+                if hasAppeared {
+                    if let current = taskboardManager.currentTaskboard {
+                        selectedSidebarItem = .taskboard(current)
+                    }
                 }
         }
         .sheet(isPresented: $taskboardManager.showingNewTaskboardDialog) {

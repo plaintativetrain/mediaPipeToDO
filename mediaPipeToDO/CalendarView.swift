@@ -18,29 +18,18 @@ struct CalendarView: View {
     private let calendar = Calendar.current
     
     // Use a computed property that builds the cache without modifying state
-    private var tasksCache: [String: [TaskWithContext]] {
-        var cache: [String: [TaskWithContext]] = [:]
-        
-        for date in calendarDates {
-            let dateKey = cacheKeyFormatter.string(from: date)
-            var tasks: [TaskWithContext] = []
-            
-            for taskboard in taskboardManager.taskboards {
-                for taskList in taskboard.taskLists {
-                    let tasksWithDueDate = getAllTasksWithDueDate(from: taskList.todos, taskboard: taskboard, taskList: taskList)
-                    let filteredTasks = tasksWithDueDate.filter { task in
-                        guard let dueDate = task.todoItem.dueDate else { return false }
-                        return calendar.isDate(dueDate, inSameDayAs: date)
-                    }
-                    tasks.append(contentsOf: filteredTasks)
-                }
+        private var tasksCache: [String: [TaskWithContext]] {
+            var cache: [String: [TaskWithContext]] = [:]
+            let tasksByDay = taskboardManager.metrics.tasksByDay
+
+            for date in calendarDates {
+                let startOfDay = calendar.startOfDay(for: date)
+                let dateKey = cacheKeyFormatter.string(from: startOfDay)
+                cache[dateKey] = tasksByDay[startOfDay] ?? []
             }
-            
-            cache[dateKey] = tasks
+
+            return cache
         }
-        
-        return cache
-    }
     
     // Formatter for cache keys - includes full date
     private let cacheKeyFormatter: DateFormatter = {
@@ -252,22 +241,9 @@ struct CalendarView: View {
     
     private func tasksForDate(_ date: Date) -> [TaskWithContext] {
         // Use the cached tasks from the computed property
-        let dateKey = cacheKeyFormatter.string(from: date)
+        let startOfDay = calendar.startOfDay(for: date)
+        let dateKey = cacheKeyFormatter.string(from: startOfDay)
         return tasksCache[dateKey] ?? []
-    }
-    
-    private func getAllTasksWithDueDate(from todos: [TodoItem], taskboard: Taskboard, taskList: TaskList) -> [TaskWithContext] {
-        var result: [TaskWithContext] = []
-        
-        for todo in todos {
-            if todo.dueDate != nil {
-                result.append(TaskWithContext(todoItem: todo, taskboard: taskboard, taskList: taskList))
-            }
-            // Recursively get subtasks
-            result.append(contentsOf: getAllTasksWithDueDate(from: todo.subtasks, taskboard: taskboard, taskList: taskList))
-        }
-        
-        return result
     }
     
     private func navigateToTaskboard(_ taskboard: Taskboard) {

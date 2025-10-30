@@ -511,19 +511,11 @@ struct DashboardView: View {
     }
     
     private var totalTasks: Int {
-        taskboardManager.taskboards.reduce(0) { total, taskboard in
-            total + taskboard.taskLists.reduce(0) { listTotal, taskList in
-                listTotal + taskList.todos.count
-            }
-        }
+        taskboardManager.metrics.totalTasks
     }
     
     private var completedTasks: Int {
-        taskboardManager.taskboards.reduce(0) { total, taskboard in
-            total + taskboard.taskLists.reduce(0) { listTotal, taskList in
-                listTotal + taskList.todos.filter { $0.isCompleted }.count
-            }
-        }
+        taskboardManager.metrics.completedTasks
     }
     
     private var overallProgress: Double {
@@ -531,77 +523,8 @@ struct DashboardView: View {
         return Double(completedTasks) / Double(totalTasks)
     }
     
-    private var futureTasks: [TaskWithContext] {
-        let now = Date()
-        var tasks: [TaskWithContext] = []
-        
-        for taskboard in taskboardManager.taskboards {
-            for taskList in taskboard.taskLists {
-                for todo in taskList.todos {
-                    if let dueDate = todo.dueDate, dueDate > now {
-                        tasks.append(TaskWithContext(
-                            todoItem: todo,
-                            taskboard: taskboard,
-                            taskList: taskList
-                        ))
-                    }
-                }
-            }
-        }
-        
-        return tasks.sorted { ($0.todoItem.dueDate ?? Date.distantFuture) < ($1.todoItem.dueDate ?? Date.distantFuture) }
-    }
-    
-    private var allTasks: [TaskWithContext] {
-        var tasks: [TaskWithContext] = []
-        
-        for taskboard in taskboardManager.taskboards {
-            for taskList in taskboard.taskLists {
-                for todo in taskList.todos {
-                    tasks.append(TaskWithContext(
-                        todoItem: todo,
-                        taskboard: taskboard,
-                        taskList: taskList
-                    ))
-                }
-            }
-        }
-        
-        // Sort by due date (today first, then future, then no due date)
-        return tasks.sorted { lhs, rhs in
-            switch (lhs.todoItem.dueDate, rhs.todoItem.dueDate) {
-            case (nil, nil):
-                return false  // Both have no due date, maintain order
-            case (nil, _):
-                return false  // lhs has no due date, put it after rhs
-            case (_, nil):
-                return true   // rhs has no due date, put lhs before rhs
-            case let (lhsDate?, rhsDate?):
-                let todayStart = Calendar.current.startOfDay(for: Date())
-                let lhsIsToday = Calendar.current.isDate(lhsDate, inSameDayAs: todayStart)
-                let rhsIsToday = Calendar.current.isDate(rhsDate, inSameDayAs: todayStart)
-                
-                if lhsIsToday && !rhsIsToday {
-                    return true   // Today's tasks come first
-                } else if !lhsIsToday && rhsIsToday {
-                    return false  // Today's tasks come first
-                } else {
-                    return lhsDate < rhsDate  // Sort by date
-                }
-            }
-        }
-    }
-    
     private var upcomingTasks: [TaskWithContext] {
-        let todayStart = Calendar.current.startOfDay(for: Date())
-        
-        return allTasks.filter { taskWithContext in
-            guard let dueDate = taskWithContext.todoItem.dueDate else {
-                return false // Exclude tasks with no due date
-            }
-            // Include tasks that are due today or later
-            return dueDate >= todayStart
-        }
+        taskboardManager.metrics.upcomingTasks
     }
     
 

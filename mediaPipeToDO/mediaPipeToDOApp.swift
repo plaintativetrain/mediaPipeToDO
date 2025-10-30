@@ -35,47 +35,7 @@ struct mediaPipeToDOApp: App {
         .windowStyle(.hiddenTitleBar)
         .windowResizability(.contentSize)
         .commands {
-            CommandGroup(after: .newItem) {
-                Button("New Taskboard") {
-                    taskboardManager?.createNewTaskboard()
-                }
-                .keyboardShortcut("t", modifiers: .control)
-                
-                Button("New Task List") {
-                    if taskboardManager?.currentTaskboard != nil {
-                        taskListManager?.createNewListDirectly()
-                    }
-                }
-                .keyboardShortcut("t", modifiers: [.control, .shift])
-                .disabled(taskboardManager?.currentTaskboard == nil)
-            }
-            
-            CommandGroup(after: .sidebar) {
-                Button("Next Taskboard") {
-                    // We need to call through the ContentView since it has the selection logic
-                    if let manager = taskboardManager, !manager.taskboards.isEmpty {
-                        navigateTaskboards(forward: true)
-                    }
-                }
-                .keyboardShortcut("]", modifiers: .control)
-                .disabled(taskboardManager?.taskboards.isEmpty ?? true)
-                
-                Button("Previous Taskboard") {
-                    if let manager = taskboardManager, !manager.taskboards.isEmpty {
-                        navigateTaskboards(forward: false)
-                    }
-                }
-                .keyboardShortcut("[", modifiers: .control)
-                .disabled(taskboardManager?.taskboards.isEmpty ?? true)
-
-                    Button("Delete Current Taskboard") {
-                        if let manager = taskboardManager, let current = manager.currentTaskboard {
-                            manager.deleteTaskboard(current)
-                        }
-                    }
-                    .keyboardShortcut("w", modifiers: .control)
-                    .disabled(taskboardManager?.currentTaskboard == nil)
-            }
+            AppMenuCommands(isSidebarVisible: $isSidebarVisible)
         }
     }
     
@@ -117,9 +77,6 @@ struct WindowAccessor: NSViewRepresentable {
                 window.titleVisibility = .hidden
                 window.styleMask.insert(.fullSizeContentView)
                 window.tabbingMode = .disallowed
-                window.collectionBehavior.remove(.fullScreenPrimary)
-                window.collectionBehavior.remove(.fullScreenAuxiliary)
-                window.styleMask.remove(.fullScreen)
                 // Force windowed mode and prevent fullscreen toggle
                 window.collectionBehavior = [.managed, .participatesInCycle]
                 // Set minimum window size to accommodate calendar with 6 rows
@@ -130,4 +87,130 @@ struct WindowAccessor: NSViewRepresentable {
     }
     
     func updateNSView(_ nsView: NSView, context: Context) {}
+}
+
+// Centralized app menu commands that accept a Binding so UI updates immediately
+struct AppMenuCommands: Commands {
+    @Binding var isSidebarVisible: Bool
+    @FocusedValue(\.taskboardManager) private var taskboardManager: TaskboardManager?
+    @FocusedValue(\.taskListManager) private var taskListManager: TaskListManager?
+    @FocusedValue(\.selectedSidebarItem) private var selectedSidebarItem: Binding<ContentView.SidebarItem?>?
+
+    var body: some Commands {
+        CommandGroup(replacing: .newItem) {
+            Button("New Taskboard") {
+                taskboardManager?.createNewTaskboard()
+            }
+            .keyboardShortcut("n", modifiers: .command)
+
+            Button("New Task List") {
+                if taskboardManager?.currentTaskboard != nil {
+                    taskListManager?.createNewListDirectly()
+                }
+            }
+            .keyboardShortcut("n", modifiers: [.command, .shift])
+            .disabled(taskboardManager?.currentTaskboard == nil)
+        }
+
+        CommandGroup(after: .pasteboard) {
+            Divider()
+            Button("Delete Current Taskboard") {
+                if let manager = taskboardManager, let current = manager.currentTaskboard {
+                    manager.deleteTaskboard(current)
+                }
+            }
+            .keyboardShortcut(.delete, modifiers: .command)
+            .disabled(taskboardManager?.currentTaskboard == nil)
+        }
+
+        CommandGroup(replacing: .sidebar) {
+            Button("Go to Dashboard") {
+                if let sidebarBinding = selectedSidebarItem {
+                    sidebarBinding.wrappedValue = .dashboard
+                    taskboardManager?.currentTaskboard = nil
+                }
+            }
+            .keyboardShortcut("1", modifiers: .command)
+
+            Button("Go to Calendar") {
+                if let sidebarBinding = selectedSidebarItem {
+                    sidebarBinding.wrappedValue = .calendar
+                    taskboardManager?.currentTaskboard = nil
+                }
+            }
+            .keyboardShortcut("2", modifiers: .command)
+
+            Divider()
+
+            Button("Next Taskboard") {
+                if let manager = taskboardManager, !manager.taskboards.isEmpty {
+                    // Use the manager to navigate via focused values is not straightforward here;
+                    // call the manager to pick the next taskboard by id-based selection
+                    if let current = manager.currentTaskboard,
+                       let idx = manager.taskboards.firstIndex(where: { $0.id == current.id }) {
+                        let next = manager.taskboards[(idx + 1) % manager.taskboards.count]
+                        selectedSidebarItem?.wrappedValue = .taskboard(next)
+                        manager.selectTaskboard(next)
+                    } else if let first = manager.taskboards.first {
+                        selectedSidebarItem?.wrappedValue = .taskboard(first)
+                        manager.selectTaskboard(first)
+                    }
+                }
+            }
+            .keyboardShortcut("]", modifiers: .command)
+            .disabled(taskboardManager?.taskboards.isEmpty ?? true)
+
+            Button("Previous Taskboard") {
+                if let manager = taskboardManager, !manager.taskboards.isEmpty {
+                    if let current = manager.currentTaskboard,
+                       let idx = manager.taskboards.firstIndex(where: { $0.id == current.id }) {
+                        let prev = manager.taskboards[(idx - 1 + manager.taskboards.count) % manager.taskboards.count]
+                        selectedSidebarItem?.wrappedValue = .taskboard(prev)
+                        manager.selectTaskboard(prev)
+                    } else if let last = manager.taskboards.last {
+                        selectedSidebarItem?.wrappedValue = .taskboard(last)
+                        manager.selectTaskboard(last)
+                    }
+                }
+            }
+            .keyboardShortcut("[", modifiers: .command)
+            .disabled(taskboardManager?.taskboards.isEmpty ?? true)
+
+            Divider()
+
+            Toggle(isOn: $isSidebarVisible) {
+                Text("Show Sidebar")
+            }
+            .keyboardShortcut("s", modifiers: [.command, .control])
+        }
+
+        CommandGroup(replacing: .windowSize) {
+            // intentionally empty to avoid unwanted window menu items
+        }
+
+        CommandGroup(replacing: .help) {
+            Button("mediaPipeToDO Help") {
+                if let url = URL(string: "https://github.com/yourusername/mediaPipeToDO") {
+                    NSWorkspace.shared.open(url)
+                }
+            }
+
+            Divider()
+
+            Link("Report an Issue", destination: URL(string: "https://github.com/yourusername/mediaPipeToDO/issues")!)
+            Link("View Source Code", destination: URL(string: "https://github.com/yourusername/mediaPipeToDO")!)
+        }
+
+        CommandGroup(replacing: .appInfo) {
+            Button("About mediaPipeToDO") {
+                NSApplication.shared.orderFrontStandardAboutPanel(
+                    options: [
+                        NSApplication.AboutPanelOptionKey.applicationName: "mediaPipeToDO",
+                        NSApplication.AboutPanelOptionKey.applicationVersion: "1.0.0",
+                        NSApplication.AboutPanelOptionKey(rawValue: "Copyright"): "© 2025 Shriyansh Agrawal"
+                    ]
+                )
+            }
+        }
+    }
 }

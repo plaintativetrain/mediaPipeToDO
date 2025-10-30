@@ -17,6 +17,12 @@ class TaskListManager: ObservableObject {
     
     private var taskboardManager: TaskboardManager?
     internal var currentTaskboard: Taskboard?
+    ListManager: ObservableObject {
+    @Published var taskLists: [TaskList] = []
+    @Published var showingDeleteConfirmation = false
+    @Published var showingNewListDialog = false
+    @Published var listToDelete: TaskList?
+    @Published var newlyCreatedListId: UUID? = nil  // Track newly created list for auto-focus
     
     init() {
         // Start with no lists or tasks

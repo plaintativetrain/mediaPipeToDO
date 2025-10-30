@@ -8,7 +8,7 @@
 import Foundation
 
 class TaskList: ObservableObject, Identifiable, Codable, Equatable {
-    let id = UUID()
+    let id: UUID
     @Published var name: String
     @Published var todos: [TodoItem] = []
     @Published var createdDate: Date
@@ -17,13 +17,16 @@ class TaskList: ObservableObject, Identifiable, Codable, Equatable {
         case id, name, todos, createdDate
     }
     
-    init(name: String) {
+    init(id: UUID = UUID(), name: String, createdDate: Date = Date(), todos: [TodoItem] = []) {
+        self.id = id
         self.name = name
-        self.createdDate = Date()
+        self.createdDate = createdDate
+        self.todos = todos
     }
     
     required init(from decoder: Decoder) throws {
         let container = try decoder.container(keyedBy: CodingKeys.self)
+        id = try container.decode(UUID.self, forKey: .id)
         name = try container.decode(String.self, forKey: .name)
         todos = try container.decode([TodoItem].self, forKey: .todos)
         createdDate = try container.decode(Date.self, forKey: .createdDate)
@@ -31,6 +34,7 @@ class TaskList: ObservableObject, Identifiable, Codable, Equatable {
     
     func encode(to encoder: Encoder) throws {
         var container = encoder.container(keyedBy: CodingKeys.self)
+        try container.encode(id, forKey: .id)
         try container.encode(name, forKey: .name)
         try container.encode(todos, forKey: .todos)
         try container.encode(createdDate, forKey: .createdDate)

@@ -9,7 +9,7 @@ import Foundation
 import SwiftUI
 
 class TodoItem: ObservableObject, Identifiable, Codable {
-    let id = UUID()
+    let id: UUID
     @Published var title: String
     @Published var description: String
     @Published var isCompleted: Bool
@@ -22,7 +22,8 @@ class TodoItem: ObservableObject, Identifiable, Codable {
         case id, title, description, isCompleted, subtasks, nestable, dueDate, isNewlyCreated
     }
     
-    init(title: String, description: String = "", isCompleted: Bool = false, nestable: Bool = true, dueDate: Date? = nil) {
+    init(id: UUID = UUID(), title: String, description: String = "", isCompleted: Bool = false, nestable: Bool = true, dueDate: Date? = nil) {
+        self.id = id
         self.title = title
         self.description = description
         self.isCompleted = isCompleted
@@ -33,6 +34,7 @@ class TodoItem: ObservableObject, Identifiable, Codable {
     
     required init(from decoder: Decoder) throws {
         let container = try decoder.container(keyedBy: CodingKeys.self)
+        id = try container.decode(UUID.self, forKey: .id)
         title = try container.decode(String.self, forKey: .title)
         description = try container.decode(String.self, forKey: .description)
         isCompleted = try container.decode(Bool.self, forKey: .isCompleted)
@@ -44,6 +46,7 @@ class TodoItem: ObservableObject, Identifiable, Codable {
     
     func encode(to encoder: Encoder) throws {
         var container = encoder.container(keyedBy: CodingKeys.self)
+        try container.encode(id, forKey: .id)
         try container.encode(title, forKey: .title)
         try container.encode(description, forKey: .description)
         try container.encode(isCompleted, forKey: .isCompleted)

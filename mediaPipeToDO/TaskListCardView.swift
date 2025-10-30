@@ -8,6 +8,7 @@
 import SwiftUI
 
 struct TaskListCardView: View {
+    @EnvironmentObject var taskboardManager: TaskboardManager
     @ObservedObject var taskList: TaskList
     @ObservedObject var taskListManager: TaskListManager
     @State private var isHoveringAddArea = false
@@ -18,21 +19,19 @@ struct TaskListCardView: View {
     var body: some View {
         VStack(spacing: 0) {
             // Header
-            HStack {
+            HStack(alignment: .top) {
                 if isEditingListName {
-                    TextField("New List", text: $tempListName)
+                    TextField("New List", text: $tempListName, axis: .vertical)
                         .font(.title2)
                         .fontWeight(.bold)
                         .textFieldStyle(.plain)
+                        .lineLimit(1...10)
                         .focused($isNameFieldFocused)
                         .onSubmit {
                             saveListName()
                         }
                         .onAppear {
-                            // Auto-focus when entering edit mode
-                            DispatchQueue.main.asyncAfter(deadline: .now() + 0.1) {
-                                isNameFieldFocused = true
-                            }
+                            isNameFieldFocused = true
                         }
                         .onChange(of: isNameFieldFocused) { _, isFocused in
                             if !isFocused {
@@ -67,6 +66,7 @@ struct TaskListCardView: View {
                         withAnimation {
                             taskList.removeCompletedTodos()
                         }
+                        taskboardManager.notifyChange()
                     }
                     .font(.caption)
                     .foregroundColor(.red)
@@ -78,6 +78,7 @@ struct TaskListCardView: View {
                     withAnimation {
                         taskList.addBlankTodo()
                     }
+                    taskboardManager.notifyChange()
                 }) {
                         Image(systemName: "plus")
                             .font(.title2)
@@ -121,48 +122,62 @@ struct TaskListCardView: View {
                 }
                 .frame(maxWidth: .infinity, maxHeight: .infinity)
                 .padding(32)
+                .contentShape(Rectangle())
+                .onTapGesture {
+                    NSApp.keyWindow?.makeFirstResponder(nil)
+                }
             } else {
                 ScrollView {
-                    LazyVStack(spacing: 8) {
-                        ForEach(taskList.todos) { todo in
-                            InlineTaskEditorView(todoItem: todo, viewModel: TaskListViewModelAdapter(taskList: taskList), isSubtask: false)
-                                .padding(.horizontal, 8)
-                                .padding(.vertical, 4)
-                                .background(
-                                    RoundedRectangle(cornerRadius: 16)
+                    ZStack(alignment: .top) {
+                        // Background for tap gesture to remove focus
+                        Color.clear
+                            .contentShape(Rectangle())
+                            .onTapGesture {
+                                NSApp.keyWindow?.makeFirstResponder(nil)
+                            }
+                        
+                        LazyVStack(spacing: 8) {
+                            ForEach(taskList.todos) { todo in
+                                InlineTaskEditorView(todoItem: todo, viewModel: TaskListViewModelAdapter(taskList: taskList), isSubtask: false)
+                                    .padding(.horizontal, 8)
+                                    .padding(.vertical, 4)
+                                    .background(
+                                        RoundedRectangle(cornerRadius: 16)
                                         .fill(Color(.windowBackgroundColor).opacity(0.7))
                                         .background(.thickMaterial, in: RoundedRectangle(cornerRadius: 16))
                                 )
-                        }
-                        
-                        // Add hover-sensitive "add a task" button area
-                        Button(action: {
-                            taskList.addBlankTodo()
-                        }) {
-                            HStack {
-                                HStack(spacing: 6) {
-                                    Image(systemName: "plus.circle.fill")
-                                        .foregroundColor(.yellow)
-                                        .font(.title3)
-                                    Text("Add a Task")
-                                        .foregroundColor(.yellow)
-                                        .font(.body)
+                            }
+                            
+                            // Add hover-sensitive "add a task" button area
+                            Button(action: {
+                                taskList.addBlankTodo()
+                                taskboardManager.notifyChange()
+                            }) {
+                                HStack {
+                                    HStack(spacing: 6) {
+                                        Image(systemName: "plus.circle.fill")
+                                            .foregroundColor(.yellow)
+                                            .font(.title3)
+                                        Text("Add a Task")
+                                            .foregroundColor(.yellow)
+                                            .font(.body)
+                                    }
+                                    .opacity(isHoveringAddArea ? 1.0 : 0.0)
+                                    .animation(.easeInOut(duration: 0.2), value: isHoveringAddArea)
+                                    Spacer()
                                 }
-                                .opacity(isHoveringAddArea ? 1.0 : 0.0)
-                                .animation(.easeInOut(duration: 0.2), value: isHoveringAddArea)
-                                Spacer()
+                            }
+                            .buttonStyle(.plain)
+                            .frame(height: 40)
+                            .frame(maxWidth: .infinity)
+                            .contentShape(Rectangle())
+                            .onHover { hovering in
+                                isHoveringAddArea = hovering
                             }
                         }
-                        .buttonStyle(.plain)
-                        .frame(height: 40)
-                        .frame(maxWidth: .infinity)
-                        .contentShape(Rectangle())
-                        .onHover { hovering in
-                            isHoveringAddArea = hovering
-                        }
+                        .padding(.horizontal, 16)
+                        .padding(.top, 8)
                     }
-                    .padding(.horizontal, 16)
-                    .padding(.top, 8)
                 }
             }
         }
@@ -193,6 +208,7 @@ struct TaskListCardView: View {
             taskList.name = trimmedName
         }
         isEditingListName = false
+        taskboardManager.notifyChange()
     }
 }
 
