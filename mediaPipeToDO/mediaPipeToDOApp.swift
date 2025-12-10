@@ -32,7 +32,7 @@ struct mediaPipeToDOApp: App {
                 .environment(\.isSidebarVisible, $isSidebarVisible)
                 .background(WindowAccessor())
         }
-        .windowStyle(.hiddenTitleBar)
+        .windowStyle(.automatic)
         .windowResizability(.contentSize)
         .commands {
             AppMenuCommands(isSidebarVisible: $isSidebarVisible)

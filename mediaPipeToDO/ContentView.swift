@@ -40,6 +40,8 @@ struct ContentView: View {
         } detail: {
             mainContentView
         }
+        .toolbar(removing: .title)
+        .toolbarBackgroundVisibility(.hidden, for: .windowToolbar)
         .navigationSplitViewStyle(.balanced)
         .focusedSceneValue(\.taskboardManager, taskboardManager)
         .focusedSceneValue(\.taskListManager, taskListManager)
