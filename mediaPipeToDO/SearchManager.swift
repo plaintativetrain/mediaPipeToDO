@@ -123,19 +123,23 @@ class SearchManager: ObservableObject {
     }
     
     func selectResult(_ result: SearchResult) {
-        // Navigate to the result
-        if let taskboard = result.taskboard {
-            // Switch to the taskboard first
-            taskboardManager.selectTaskboard(taskboard)
+        // Navigate to the result - defer to avoid publishing changes during view update
+        DispatchQueue.main.async { [weak self] in
+            guard let self else { return }
+            
+            if let taskboard = result.taskboard {
+                // Switch to the taskboard first
+                self.taskboardManager.selectTaskboard(taskboard)
 
-            // Update sidebar selection
-            if let selectedSidebarItem {
-                selectedSidebarItem.wrappedValue = .taskboard(taskboard)
+                // Update sidebar selection
+                if let selectedSidebarItem = self.selectedSidebarItem {
+                    selectedSidebarItem.wrappedValue = .taskboard(taskboard)
+                }
             }
+            
+            // Clear search
+            self.clearSearch()
         }
-        
-        // Clear search
-        clearSearch()
     }
 
     func selectHighlightedResult() {

@@ -35,12 +35,12 @@
 			path = mediaPipeToDO;
 			sourceTree = "<group>";
 		};
-		031A83192E6AC4FA0075A09F /* mediaPipeToDOTests */ = {
+		033DB0352EE9D09200E8A844 /* mediaPipeToDOTests */ = {
 			isa = PBXFileSystemSynchronizedRootGroup;
 			path = mediaPipeToDOTests;
 			sourceTree = "<group>";
 		};
-		031A83232E6AC4FA0075A09F /* mediaPipeToDOUITests */ = {
+		033DB0362EE9D09200E8A844 /* mediaPipeToDOUITests */ = {
 			isa = PBXFileSystemSynchronizedRootGroup;
 			path = mediaPipeToDOUITests;
 			sourceTree = "<group>";
@@ -75,9 +75,9 @@
 		031A82FF2E6AC4F90075A09F = {
 			isa = PBXGroup;
 			children = (
+				033DB0352EE9D09200E8A844 /* mediaPipeToDOTests */,
+				033DB0362EE9D09200E8A844 /* mediaPipeToDOUITests */,
 				031A830A2E6AC4F90075A09F /* mediaPipeToDO */,
-				031A83192E6AC4FA0075A09F /* mediaPipeToDOTests */,
-				031A83232E6AC4FA0075A09F /* mediaPipeToDOUITests */,
 				031A83092E6AC4F90075A09F /* Products */,
 			);
 			sourceTree = "<group>";
@@ -109,6 +109,7 @@
 			);
 			fileSystemSynchronizedGroups = (
 				031A830A2E6AC4F90075A09F /* mediaPipeToDO */,
+				033DB0352EE9D09200E8A844 /* mediaPipeToDOTests */,
 			);
 			name = mediaPipeToDO;
 			packageProductDependencies = (
@@ -130,9 +131,6 @@
 			dependencies = (
 				031A83182E6AC4FA0075A09F /* PBXTargetDependency */,
 			);
-			fileSystemSynchronizedGroups = (
-				031A83192E6AC4FA0075A09F /* mediaPipeToDOTests */,
-			);
 			name = mediaPipeToDOTests;
 			packageProductDependencies = (
 			);
@@ -152,9 +150,6 @@
 			);
 			dependencies = (
 				031A83222E6AC4FA0075A09F /* PBXTargetDependency */,
-			);
-			fileSystemSynchronizedGroups = (
-				031A83232E6AC4FA0075A09F /* mediaPipeToDOUITests */,
 			);
 			name = mediaPipeToDOUITests;
 			packageProductDependencies = (
@@ -390,8 +385,9 @@
 		031A832B2E6AC4FA0075A09F /* Debug */ = {
 			isa = XCBuildConfiguration;
 			buildSettings = {
-				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
+				ASSETCATALOG_COMPILER_APPICON_NAME = Taskboard;
 				ASSETCATALOG_COMPILER_GLOBAL_ACCENT_COLOR_NAME = AccentColor;
+				ASSETCATALOG_COMPILER_INCLUDE_ALL_APPICON_ASSETS = NO;
 				CODE_SIGN_ENTITLEMENTS = mediaPipeToDO/mediaPipeToDO.entitlements;
 				CODE_SIGN_STYLE = Automatic;
 				COMBINE_HIDPI_IMAGES = YES;
@@ -415,8 +411,9 @@
 		031A832C2E6AC4FA0075A09F /* Release */ = {
 			isa = XCBuildConfiguration;
 			buildSettings = {
-				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
+				ASSETCATALOG_COMPILER_APPICON_NAME = Taskboard;
 				ASSETCATALOG_COMPILER_GLOBAL_ACCENT_COLOR_NAME = AccentColor;
+				ASSETCATALOG_COMPILER_INCLUDE_ALL_APPICON_ASSETS = NO;
 				CODE_SIGN_ENTITLEMENTS = mediaPipeToDO/mediaPipeToDO.entitlements;
 				CODE_SIGN_STYLE = Automatic;
 				COMBINE_HIDPI_IMAGES = YES;
