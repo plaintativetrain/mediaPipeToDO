@@ -1,0 +1,94 @@
+{
+  "fill" : {
+    "linear-gradient" : [
+      "display-p3:0.43294,0.84208,1.00000,1.00000",
+      "display-p3:0.17046,0.19835,0.94902,1.00000"
+    ],
+    "orientation" : {
+      "start" : {
+        "x" : 0.5,
+        "y" : 0
+      },
+      "stop" : {
+        "x" : 0.5,
+        "y" : 0.7
+      }
+    }
+  },
+  "groups" : [
+    {
+      "layers" : [
+        {
+          "fill" : {
+            "solid" : "display-p3:0.80856,0.80856,0.80856,1.00000"
+          },
+          "glass" : true,
+          "image-name" : "Document_1330×909.svg",
+          "name" : "Document_1330×909",
+          "opacity" : 0.73,
+          "position" : {
+            "scale" : 0.3,
+            "translation-in-points" : [
+              -72.76264775148309,
+              154.51676639245778
+            ]
+          }
+        },
+        {
+          "fill" : {
+            "solid" : "display-p3:0.80856,0.80856,0.80856,1.00000"
+          },
+          "glass" : true,
+          "image-name" : "Document_1330×909.svg",
+          "name" : "Document_1330×909",
+          "opacity" : 0.73,
+          "position" : {
+            "scale" : 0.3,
+            "translation-in-points" : [
+              -72.76264775148309,
+              -150.26812573601273
+            ]
+          }
+        },
+        {
+          "fill-specializations" : [
+            {
+              "value" : {
+                "solid" : "display-p3:1.00000,1.00000,1.00000,1.00000"
+              }
+            },
+            {
+              "appearance" : "dark",
+              "value" : {
+                "solid" : "extended-gray:1.00000,1.00000"
+              }
+            }
+          ],
+          "image-name" : "Document_908×1329.svg",
+          "name" : "Document_908×1329",
+          "opacity" : 1,
+          "position" : {
+            "scale" : 0.5,
+            "translation-in-points" : [
+              45.255148260883175,
+              0
+            ]
+          }
+        }
+      ],
+      "shadow" : {
+        "kind" : "neutral",
+        "opacity" : 0.5
+      },
+      "translucency" : {
+        "enabled" : true,
+        "value" : 0.5
+      }
+    }
+  ],
+  "supported-platforms" : {
+    "squares" : [
+      "macOS"
+    ]
+  }
+}
