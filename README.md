@@ -22,20 +22,20 @@ TaskboardX is a native macOS task management app that combines beautiful design 
 - Quick navigation between taskboards with keyboard shortcuts
 - Rename and delete taskboards with contextual menus
 
-### ✅ Flexible Task Management
+### Flexible Task Management
 - Create tasks with titles, descriptions, and due dates
 - Support for nested subtasks with unlimited depth
 - Mark tasks as complete with progress tracking
 - Inline task editing for quick updates
 - Add tasks directly from the dashboard
 
-### 🔍 Global Search
+### Global Search
 - Fast, fuzzy search across all taskboards, lists, and tasks
 - Keyboard-first navigation with arrow keys
 - Click or press Enter to jump directly to search results
 - Search results show context (which taskboard contains the task)
 
-### 📊 Dashboard View
+### Dashboard View
 - **Session Tile**: Integrated Pomodoro timer with work/break cycles
   - Customizable work sessions (default 25 minutes)
   - Short breaks (5 minutes) and long breaks (15 minutes)
@@ -52,7 +52,7 @@ TaskboardX is a native macOS task management app that combines beautiful design 
   - Large, distraction-free view of tasks
   - Perfect for single-tasking and deep work
 
-### 📅 Calendar View
+### Calendar View
 - Month view with all tasks displayed on their due dates
 - Color-coded task indicators for easy scanning
 - Click any date to see task details
@@ -60,21 +60,21 @@ TaskboardX is a native macOS task management app that combines beautiful design 
 - Visual distinction between today, past, and future dates
 - Smooth animations when changing months
 
-### ⌨️ Keyboard Navigation
+### Keyboard Navigation
 - Full keyboard support for power users
 - Navigate between taskboards without touching the mouse
 - Quick access to create new taskboards and lists
 - Search activation with global shortcut
 - Arrow key navigation in search results and calendar
 
-### 🎨 Modern Design
+### Modern Design
 - Native macOS design language
 - Dark theme optimized for extended use
 - Smooth animations and transitions
 - Clean, distraction-free interface
 - Hover effects and visual feedback
 
-### 💾 Data Persistence
+### Data Persistence
 - Automatic saving of all changes
 - Data stored locally using UserDefaults
 - No cloud dependency - your data stays on your Mac
